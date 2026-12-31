@@ -275,7 +275,7 @@
 
         <div id="card-2027-plan" class="hidden toss-card">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-[14px] font-bold text-[#191F28]">2027년 1월 예정 고정지출 (청구 연동)</h2>
+            <h2 id="plan-card-title" class="text-[14px] font-bold text-[#191F28]">예정 고정지출 (청구 연동)</h2>
             <span class="text-[11px] font-semibold text-[#3182F6] bg-[#E8F3FF] px-2 py-0.5 rounded-full">시트 기준</span>
           </div>
           <div id="plan-2027-list" class="space-y-2.5 text-[13px]"></div>
@@ -948,8 +948,6 @@
     ];
 
     const OTHER_PAYMENTS = [
-      { key: '신한카드(네이버페이)', desc: '25일 결제 · 공용식대+생활비' },
-      { key: '국민카드(효원)', desc: '5일 결제 · 효원 중식+@' },
       { key: '현금', desc: '임대료 및 현금사용' },
       { key: '계좌이체', desc: '보험·저축·회비 등' },
     ];
@@ -1418,16 +1416,24 @@
 
       renderIncomeCard();
 
-      // 2027 January planned card breakdown
+      // Dynamic monthly card billing breakdown (from 시트 Rows 11~15)
       const planCard = document.getElementById('card-2027-plan');
-      if (state.year === 2027 && state.month === 1) {
+      const planTitle = document.getElementById('plan-card-title');
+      const bills = RAW_DATA.card_bills && RAW_DATA.card_bills[state.year] && RAW_DATA.card_bills[state.year][state.month];
+      if (bills) {
         planCard.classList.remove('hidden');
+        if (planTitle) planTitle.textContent = `${state.year}년 ${state.month}월 예정 고정지출 (청구 연동)`;
+        const prevM = state.month === 1 ? 12 : state.month - 1;
+        const prev2M = state.month <= 2 ? state.month + 10 : state.month - 2;
+        const prepayNote = (state.year === 2027 && state.month === 1 && RAW_DATA.shinhan_calc && RAW_DATA.shinhan_calc.jan_prepay_deduct > 0)
+          ? `선결제 ${fmt(RAW_DATA.shinhan_calc.jan_prepay_deduct)} 차감 반영`
+          : `${prevM}/12~${state.month}/11 이용분`;
         const items = [
-          { name: '신한카드(네이버페이)', val: 703990, note: '12/12~31 사용 1,134,990 - 12/21 선결제 431,000' },
-          { name: '국민카드', val: 328271, note: '12월 실적 300,390 + 할부/고정 27,881' },
-          { name: '삼성카드(50만원 실적)', val: 258719, note: '26년 12월 사용분' },
-          { name: '롯데카드(30만원 실적)', val: 174300, note: '27년 1월 종료 예정' },
-          { name: '국민카드(효원)', val: 156390, note: '11/22~12/21 이용분' },
+          { name: '신한카드(네이버페이)', val: Number(bills.shinhan || 0), note: prepayNote },
+          { name: '국민카드', val: Number(bills.kb || 0), note: `${prevM}월 이용분 + 할부/고정` },
+          { name: '삼성카드(50만원 실적)', val: Number(bills.samsung || 0), note: `${prevM}월 이용분` },
+          { name: '롯데카드(30만원 실적)', val: Number(bills.lotte || 0), note: state.year === 2027 && state.month === 1 ? '27년 1월 종료 예정' : `${prevM}월 이용분` },
+          { name: '국민카드(효원)', val: Number(bills.hyowon || 0), note: `${prev2M}/22~${prevM}/21 이용분` },
         ];
         document.getElementById('plan-2027-list').innerHTML = items.map(it => `
           <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#F2F4F6] last:border-0 last:pb-0">

@@ -176,13 +176,13 @@
         <button id="btn-reset-preview" type="button" class="text-[11px] font-bold underline shrink-0">초기화</button>
       </div>
 
-      <!-- TAB 1: 홈 / 요약 (v31 6-card minimal layout) -->
+      <!-- TAB 1: 홈 / 요약 (v32 6-card minimal layout) -->
       <section id="tab-home" class="space-y-3.5">
         <!-- CARD 1: {YYYY}년 누적 잔여금액 -->
         <div id="cum-balance-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1.5px solid #475569;">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <h2 id="cum-balance-title" class="text-[13px] font-semibold text-[#64748B]">2026년 누적 잔여금액</h2>
+              <h2 id="cum-balance-title" class="text-[22px] font-extrabold text-[#191F28] tracking-tight">2026년 누적 잔여금액</h2>
               <div id="cum-balance-note" class="text-[11px] text-[#8B95A1] mt-0.5 hidden"></div>
             </div>
             <div id="cum-balance-value" class="text-[22px] font-extrabold tabular text-[#191F28] tracking-tight shrink-0">0원</div>
@@ -209,6 +209,7 @@
             <span id="bal-highlight-label" class="text-[14px] font-bold text-[#191F28]">12월 잔액</span>
             <span id="bal-highlight-value" class="text-[22px] font-extrabold tabular text-[#191F28] tracking-tight">0원</span>
           </div>
+          <div id="bal-deposit-note" class="hidden mt-1.5 text-right text-[11px] text-[#8B95A1] tabular"></div>
         </div>
 
         <!-- CARD 3: {M}월 지출 내역 -->
@@ -256,7 +257,7 @@
             <h2 class="text-[16px] font-extrabold text-[#191F28] tracking-tight">카테고리별 지출</h2>
             <span id="cat-list-period" class="text-[11px] font-medium text-[#8B95A1]"></span>
           </div>
-          <div id="category-share-list" class="space-y-2 text-[13.5px]"></div>
+          <div id="category-share-list" class="grid grid-cols-2 gap-x-5 gap-y-1 text-[12.5px]"></div>
         </div>
       </section>
 
@@ -1264,7 +1265,8 @@
         Number(bills.samsung || 0) +
         Number(bills.lotte || 0) +
         Number(bills.hyowon || 0);
-      const totalExpense = cardSum + ct.total + customMonthSum;
+      const cashTransferTotal = ct.cash + ct.transfer + ct.cashDeposit;
+      const totalExpense = cardSum + cashTransferTotal + customMonthSum;
       const totalIncome = Number(sheetSum.income || 0);
       const monthBalance = totalIncome - totalExpense;
 
@@ -1274,6 +1276,16 @@
       document.getElementById('bal-sum-expense').textContent = totalExpense > 0 ? `-${fmt(totalExpense)}` : '0원';
       document.getElementById('bal-highlight-label').textContent = `${state.month}월 잔액`;
       document.getElementById('bal-highlight-value').textContent = fmt(monthBalance);
+      const balDepNoteEl = document.getElementById('bal-deposit-note');
+      if (balDepNoteEl) {
+        if (ct.cashDeposit > 0) {
+          balDepNoteEl.textContent = `예금 ${fmt(ct.cashDeposit)} 차감 반영`;
+          balDepNoteEl.classList.remove('hidden');
+        } else {
+          balDepNoteEl.textContent = '';
+          balDepNoteEl.classList.add('hidden');
+        }
+      }
 
       // CARD 3: {M}월 지출 내역
       document.getElementById('expense-card-title').textContent = `${state.month}월 지출 내역`;
@@ -1287,7 +1299,7 @@
       const lotteNote = (state.year === 2027 && state.month === 1)
         ? `${lottePeriod} · 27년 1월 종료 예정`
         : lottePeriod;
-      const cashNote = `현금 ${fmt(ct.cash)} · 계좌이체 ${fmt(ct.transfer)}` + (ct.cashDeposit > 0 ? ' (예금 제외)' : '');
+      const cashNote = `현금 ${fmt(ct.cash)} · 계좌이체 ${fmt(ct.transfer)}` + (ct.cashDeposit > 0 ? ` · 예금 ${fmt(ct.cashDeposit)}` : '');
 
       const expenseItems = [
         { name: '신한카드(네이버페이)', val: Number(bills.shinhan || 0), note: shNote },
@@ -1295,7 +1307,7 @@
         { name: '삼성카드(50만원 실적)', val: Number(bills.samsung || 0), note: getCardPeriodText(state.year, state.month, 'samsung') },
         { name: '롯데카드(30만원 실적)', val: Number(bills.lotte || 0), note: lotteNote },
         { name: '국민카드(효원)', val: Number(bills.hyowon || 0), note: getCardPeriodText(state.year, state.month, 'hyowon') },
-        { name: '현금/계좌이체', val: ct.total, note: cashNote },
+        { name: '현금/계좌이체', val: cashTransferTotal, note: cashNote },
       ];
       if (customMonthSum > 0) {
         expenseItems.push({ name: '미리보기 추가 지출', val: customMonthSum, note: '앱 임시 입력분' });
@@ -1365,16 +1377,16 @@
       const sum = entries.reduce((a, b) => a + b[1], 0);
 
       if (entries.length === 0 || sum <= 0) {
-        listEl.innerHTML = `<div class="py-4 text-center text-[12.5px] text-[#8B95A1]">선택한 월의 상세 지출 기록이 없어요</div>`;
+        listEl.innerHTML = `<div class="col-span-2 py-3 text-center text-[12.5px] text-[#8B95A1]">선택한 월의 상세 지출 기록이 없어요</div>`;
         return;
       }
 
       listEl.innerHTML = entries.map(([cat, val]) => {
         const pct = Math.round((val / sum) * 100);
         return `
-          <div class="flex items-center justify-between py-1.5 border-b border-[#F2F4F6] last:border-0">
-            <span class="font-medium text-[#191F28]">${escapeHtml(cat)}</span>
-            <span class="tabular font-bold text-[#4E5968]">${pct}%</span>
+          <div class="flex items-center justify-between gap-2 py-1 border-b border-[#F2F4F6]">
+            <span class="font-medium text-[#191F28] truncate">${escapeHtml(cat)}</span>
+            <span class="tabular font-bold text-[#4E5968] shrink-0">${pct}%</span>
           </div>
         `;
       }).join('');

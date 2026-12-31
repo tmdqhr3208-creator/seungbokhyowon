@@ -12,7 +12,6 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
@@ -177,34 +176,49 @@
         <button id="btn-reset-preview" type="button" class="text-[11px] font-bold underline shrink-0">초기화</button>
       </div>
 
-      <!-- TAB 1: 홈 / 요약 (v30 4-card layout) -->
+      <!-- TAB 1: 홈 / 요약 (v31 6-card minimal layout) -->
       <section id="tab-home" class="space-y-3.5">
-        <!-- Billing Basis Badge, Toggle & All-Card Cycles -->
-        <div class="bg-white rounded-2xl border border-[#E5E8EB]/80 px-3 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-2">
+        <!-- CARD 1: {YYYY}년 누적 잔여금액 -->
+        <div id="cum-balance-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1.5px solid #475569;">
           <div class="flex items-center justify-between gap-2">
-            <div id="basis-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#1B64DA] text-[11px] font-semibold min-w-0">
-              <i data-lucide="calendar-range" class="w-3.5 h-3.5 shrink-0"></i>
-              <span id="basis-badge-text" class="truncate">카드별 결제주기 기준</span>
+            <div class="min-w-0">
+              <h2 id="cum-balance-title" class="text-[13px] font-semibold text-[#64748B]">2026년 누적 잔여금액</h2>
+              <div id="cum-balance-note" class="text-[11px] text-[#8B95A1] mt-0.5 hidden"></div>
             </div>
-            <div class="inline-flex bg-[#E5E8EB] p-0.5 rounded-full shrink-0" role="group" aria-label="집계 기준">
-              <button id="btn-basis-billing" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all">결제주기</button>
-              <button id="btn-basis-calendar" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all">달력</button>
-            </div>
+            <div id="cum-balance-value" class="text-[22px] font-extrabold tabular text-[#191F28] tracking-tight shrink-0">0원</div>
           </div>
-          <div id="card-cycles-row" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <!-- CARD 1: {M}월 지출 내역 -->
-        <div id="expense-detail-card" class="toss-card">
+        <!-- CARD 2: {M}월 잔액 요약 -->
+        <div id="balance-summary-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1.5px solid #475569;">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 id="expense-card-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight">12월 지출 내역</h2>
-              <div id="expense-card-subtitle" class="text-[11px] text-[#8B95A1] mt-0.5">2026년 12월 · 시트 청구 연동</div>
+            <h2 id="balance-summary-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight">12월 잔액 요약</h2>
+            <span class="text-[11px] font-medium text-[#8B95A1]">수입 합계 - 총 지출 금액</span>
+          </div>
+          <div class="space-y-1.5 text-[13px] text-[#4E5968]">
+            <div class="flex items-center justify-between">
+              <span>수입 합계</span>
+              <span id="bal-sum-income" class="tabular font-semibold text-[#191F28]">0원</span>
             </div>
-            <span id="expense-card-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#E8F3FF] text-[#3182F6] shrink-0">실시간 연동</span>
+            <div class="flex items-center justify-between">
+              <span>총 지출 금액</span>
+              <span id="bal-sum-expense" class="tabular font-semibold text-[#191F28]">-0원</span>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-[#E6E8EC] flex items-center justify-between gap-2">
+            <span id="bal-highlight-label" class="text-[14px] font-bold text-[#191F28]">12월 잔액</span>
+            <span id="bal-highlight-value" class="text-[22px] font-extrabold tabular text-[#191F28] tracking-tight">0원</span>
+          </div>
+        </div>
+
+        <!-- CARD 3: {M}월 지출 내역 -->
+        <div id="expense-detail-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1px solid #E6E8EC;">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 id="expense-card-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight">12월 지출 내역</h2>
+            <span id="expense-card-subtitle" class="text-[11px] font-medium text-[#8B95A1]">2026년 12월 · 시트 연동</span>
           </div>
           <div id="expense-card-rows" class="space-y-2.5 text-[13px]"></div>
-          <div class="mt-3 pt-3 border-t border-[#E5E8EB] flex items-center justify-between gap-2">
+          <div class="mt-3 pt-3 border-t border-[#E6E8EC] flex items-center justify-between gap-2">
             <div>
               <div class="text-[14px] font-bold text-[#191F28]">총 지출 금액</div>
               <div class="text-[10.5px] text-[#8B95A1]">5개 카드 청구 + 현금/계좌이체</div>
@@ -213,86 +227,36 @@
           </div>
         </div>
 
-        <!-- CARD 2: {M}월 수입 내역 -->
-        <div id="income-summary-card" class="toss-card">
+        <!-- CARD 4: {M}월 수입 내역 -->
+        <div id="income-summary-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1px solid #E6E8EC;">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h2 id="income-card-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight"><span id="income-card-period">12월</span> 수입 내역</h2>
-              <div class="text-[11px] text-[#8B95A1] mt-0.5">항목을 탭하면 금액·메모를 수정할 수 있어요</div>
-            </div>
-            <button id="btn-quick-add-income" type="button" class="px-3 py-1.5 rounded-xl bg-[#EBF3FE] text-[#3182F6] text-[12px] font-bold active:scale-95 transition shrink-0">
+            <h2 id="income-card-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight"><span id="income-card-period">12월</span> 수입 내역</h2>
+            <button id="btn-quick-add-income" type="button" class="px-3 py-1.5 rounded-xl bg-[#F2F4F6] text-[#191F28] text-[12px] font-bold active:scale-95 transition shrink-0">
               + 수입
             </button>
           </div>
-          <div id="income-card-rows" class="space-y-2"></div>
-          <div class="mt-3 pt-3 border-t border-[#E5E8EB] flex items-center justify-between gap-2">
+          <div id="income-card-rows" class="space-y-2 text-[13.5px]"></div>
+          <div class="mt-3 pt-3 border-t border-[#E6E8EC] flex items-center justify-between gap-2">
             <span class="text-[14px] font-bold text-[#191F28]">수입 합계</span>
-            <span id="income-card-total" class="text-[19px] font-extrabold tabular text-[#3182F6] shrink-0">0원</span>
+            <span id="income-card-total" class="text-[19px] font-extrabold tabular text-[#191F28] shrink-0">0원</span>
           </div>
         </div>
 
-        <!-- CARD 3: {M}월 잔액 요약 -->
-        <div id="balance-summary-card" class="toss-card">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 id="balance-summary-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight">12월 잔액 요약</h2>
-            <span id="balance-summary-period" class="text-[11px] font-semibold text-[#8B95A1]">수입 합계 - 총 지출 금액</span>
-          </div>
-          <div class="space-y-1.5 text-[12.5px] text-[#6B7684] px-1">
-            <div class="flex items-center justify-between">
-              <span>수입 합계</span>
-              <span id="bal-sum-income" class="tabular font-semibold text-[#4E5968]">0원</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>총 지출 금액</span>
-              <span id="bal-sum-expense" class="tabular font-semibold text-[#4E5968]">-0원</span>
-            </div>
-          </div>
-          <div id="bal-highlight-box" class="mt-3 rounded-2xl px-4 py-3.5 bg-[#EBF3FE] flex items-center justify-between gap-2">
-            <span id="bal-highlight-label" class="text-[14px] font-bold text-[#3182F6]">12월 잔액</span>
-            <span id="bal-highlight-value" class="text-[22px] font-extrabold tabular text-[#3182F6] tracking-tight">0원</span>
-          </div>
-          <div id="bal-summary-note" class="mt-2.5 text-[11px] text-[#8B95A1] flex items-center justify-between"></div>
-        </div>
-
-        <!-- CARD 4: 총 합산 자산 -->
-        <div id="total-assets-card" class="toss-card">
+        <!-- CARD 5: 총 합산 자산 -->
+        <div id="total-assets-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1px solid #E6E8EC;">
           <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-full bg-[#EBF3FE] text-[#3182F6] flex items-center justify-center shrink-0">
-                <i data-lucide="piggy-bank" class="w-4 h-4"></i>
-              </div>
-              <h2 class="text-[16px] font-extrabold text-[#191F28] tracking-tight">총 합산 자산</h2>
-            </div>
-            <div id="balance-side-value" class="text-[13px] font-bold tabular text-[#3182F6]">0원</div>
+            <h2 class="text-[16px] font-extrabold text-[#191F28] tracking-tight">총 합산 자산</h2>
           </div>
           <div id="assets-breakdown" class="text-[13px] text-[#4E5968] space-y-2"></div>
         </div>
 
-        <!-- Category Donut Chart -->
-        <div class="toss-card">
+        <!-- CARD 6: 카테고리별 지출 (심플 텍스트 목록) -->
+        <div id="category-list-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1px solid #E6E8EC;">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-[14px] font-bold text-[#191F28]">카테고리별 지출 비중</h2>
-            <span id="cat-chart-total" class="text-[12px] text-[#8B95A1] tabular"></span>
+            <h2 class="text-[16px] font-extrabold text-[#191F28] tracking-tight">카테고리별 지출</h2>
+            <span id="cat-list-period" class="text-[11px] font-medium text-[#8B95A1]"></span>
           </div>
-          <div id="cat-chart-wrap" class="relative h-52 flex items-center justify-center">
-            <canvas id="categoryChart"></canvas>
-            <div id="cat-empty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-[#8B95A1] text-[12px]">
-              <i data-lucide="pie-chart" class="w-7 h-7 mb-1.5 opacity-40"></i>
-              선택한 월의 상세 지출 기록이 없어요
-            </div>
-          </div>
-          <div id="category-legend" class="mt-3 space-y-2"></div>
-        </div>
-
-        <!-- Monthly Trend Chart -->
-        <div class="toss-card">
-          <div class="flex items-center justify-between mb-3">
-            <h2 id="trend-title" class="text-[14px] font-bold text-[#191F28]">월별 지출 추이</h2>
-            <span id="trend-note" class="text-[11px] text-[#8B95A1]">통합 가계부 기준</span>
-          </div>
-          <div class="relative h-52">
-            <canvas id="trendChart"></canvas>
-          </div>
+          <div id="category-share-list" class="space-y-2 text-[13.5px]"></div>
         </div>
       </section>
 
@@ -320,14 +284,6 @@
         <!-- Target Cards List -->
         <div class="space-y-3" id="target-cards-list"></div>
 
-        <!-- Other Payment Methods -->
-        <div class="toss-card">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-[14px] font-bold text-[#191F28]">기타 결제수단 사용액</h2>
-            <span id="other-pay-period" class="text-[11px] text-[#8B95A1]"></span>
-          </div>
-          <div id="other-payments-list" class="space-y-2.5"></div>
-        </div>
       </section>
 
       <!-- TAB 3: 상세 내역 -->
@@ -980,10 +936,6 @@
       mealType: '저녁',
       customTxs: [],
     };
-
-    let categoryChart = null;
-    let trendChart = null;
-
     function fmt(n) {
       const val = Math.round(Number(n) || 0);
       return val.toLocaleString('ko-KR') + '원';
@@ -1204,39 +1156,6 @@
         }
       }
 
-      const bb = document.getElementById('btn-basis-billing');
-      const bc = document.getElementById('btn-basis-calendar');
-      const bText = document.getElementById('basis-badge-text');
-      const bWrap = document.getElementById('basis-badge');
-      const cRow = document.getElementById('card-cycles-row');
-      const win = shinhanWindow(state.year, state.month);
-      const kbStart = addMonthsYM(state.year, state.month, -2);
-      const kbEnd = addMonthsYM(state.year, state.month, -1);
-      const kbLabel = `${kbStart.month}/22~${kbEnd.month}/21`;
-      const lastDay = new Date(state.year, state.month, 0).getDate();
-      const calLabel = `${state.month}/01~${state.month}/${String(lastDay).padStart(2, '0')}`;
-      if (state.basis === 'billing') {
-        bb.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-[#191F28] shadow-sm transition-all';
-        bc.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#6B7684] transition-all';
-        bWrap.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F3FF] text-[#1B64DA] text-[11px] font-semibold min-w-0';
-        bText.textContent = '카드별 결제주기 기준';
-        if (cRow) {
-          cRow.innerHTML = [
-            `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#E8F3FF] text-[#1B64DA] text-[10.5px] font-semibold"><span class="font-bold">신한</span><span class="tabular">${win.shortLabel}</span></span>`,
-            `<span title="전월 22일~당월 21일 사용 → 익월 청구" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#EEF2FF] text-[#4F46E5] text-[10.5px] font-semibold"><span class="font-bold">국민(효원)</span><span class="tabular">${kbLabel}</span></span>`,
-            `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F2F4F6] text-[#4E5968] text-[10.5px] font-semibold"><span class="font-bold">국민·롯데·삼성</span><span class="tabular">${calLabel}</span></span>`
-          ].join('');
-        }
-      } else {
-        bc.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-[#191F28] shadow-sm transition-all';
-        bb.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#6B7684] transition-all';
-        bWrap.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F4F6] text-[#4E5968] text-[11px] font-semibold min-w-0';
-        bText.textContent = '달력 기준 (1일~말일)';
-        if (cRow) {
-          cRow.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F2F4F6] text-[#4E5968] text-[10.5px] font-semibold">전체 카드·현금 <span class="tabular font-bold">${calLabel}</span> 집계</span>`;
-        }
-      }
-
       const pBanner = document.getElementById('preview-banner');
       if (state.customTxs.length > 0) {
         pBanner.classList.remove('hidden');
@@ -1266,7 +1185,6 @@
     }
 
     function getMonthCashTransfer(year, month) {
-      // Prefer v25 backend cash_transfer field (sheet 자동연동 - 예금 제외)
       const ct = RAW_DATA && RAW_DATA.cash_transfer && RAW_DATA.cash_transfer[year] && RAW_DATA.cash_transfer[year][month];
       if (ct && typeof ct.total === 'number') {
         return {
@@ -1277,7 +1195,6 @@
           source: 'sheet'
         };
       }
-      // Fallback: compute directly from RAW_DATA.transactions (zero double counting with 예금 자산)
       let cash = 0, cashDeposit = 0, transfer = 0;
       const list = (RAW_DATA && Array.isArray(RAW_DATA.transactions)) ? RAW_DATA.transactions : [];
       list.forEach(t => {
@@ -1294,6 +1211,23 @@
       return { cash, cashDeposit, transfer, total: cash + transfer, source: 'tx' };
     }
 
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function getCardPeriodText(year, month, cardKey) {
+      const p1 = addMonthsYM(year, month, -1);
+      const p2 = addMonthsYM(year, month, -2);
+      if (cardKey === 'shinhan') {
+        return `${pad2(p1.month)}/12~${pad2(month)}/11 이용분`;
+      }
+      if (cardKey === 'hyowon') {
+        return `${pad2(p2.month)}/22~${pad2(p1.month)}/21 이용분`;
+      }
+      const p1Last = new Date(p1.year, p1.month, 0).getDate();
+      return `${pad2(p1.month)}/01~${pad2(p1.month)}/${pad2(p1Last)} 이용분`;
+    }
+
     function renderHome() {
       const rawMonthTxs = monthTxs();
       const txs = rawMonthTxs.filter(t => !isDepositTx(t));
@@ -1304,16 +1238,25 @@
         .filter(t => t.year === state.year && t.month === state.month)
         .reduce((a, b) => a + b.amount, 0);
 
-      // 1) Card bills (5 cards from sheet Rows 11~15) + 현금/계좌이체 (no double counting with 예금)
+      // CARD 1: {YYYY}년 누적 잔여금액
+      const cumBal = state.year === 2027
+        ? (Number(RAW_DATA.summary[2027][state.month].carryover_balance || 0) - customMonthSum)
+        : (Number((RAW_DATA.annual_totals && RAW_DATA.annual_totals[2026] && RAW_DATA.annual_totals[2026].balance) || 0) - customMonthSum);
+      document.getElementById('cum-balance-title').textContent = `${state.year}년 누적 잔여금액`;
+      document.getElementById('cum-balance-value').textContent = fmt(cumBal);
+      const cumNoteEl = document.getElementById('cum-balance-note');
+      if (state.year === 2027) {
+        cumNoteEl.textContent = `2026년 이월 ${fmt(RAW_DATA.carryover_from_2026 || 0)} 포함`;
+        cumNoteEl.classList.remove('hidden');
+      } else {
+        cumNoteEl.textContent = '';
+        cumNoteEl.classList.add('hidden');
+      }
+
+      // Compute Card 3 totals first (used by Card 2)
       const bills = (RAW_DATA.card_bills && RAW_DATA.card_bills[state.year] && RAW_DATA.card_bills[state.year][state.month]) || {
         shinhan: 0, kb: 0, samsung: 0, lotte: 0, hyowon: 0
       };
-      const prevM = state.month === 1 ? 12 : state.month - 1;
-      const prev2M = state.month <= 2 ? state.month + 10 : state.month - 2;
-      const prepayNote = (state.year === 2027 && state.month === 1 && RAW_DATA.shinhan_calc && RAW_DATA.shinhan_calc.jan_prepay_deduct > 0)
-        ? `선결제 ${fmt(RAW_DATA.shinhan_calc.jan_prepay_deduct)} 차감 반영`
-        : `${prevM}/12~${state.month}/11 이용분`;
-
       const ct = getMonthCashTransfer(state.year, state.month);
       const cardSum =
         Number(bills.shinhan || 0) +
@@ -1322,24 +1265,36 @@
         Number(bills.lotte || 0) +
         Number(bills.hyowon || 0);
       const totalExpense = cardSum + ct.total + customMonthSum;
+      const totalIncome = Number(sheetSum.income || 0);
+      const monthBalance = totalIncome - totalExpense;
 
-      // CARD 1: {M}월 지출 내역
+      // CARD 2: {M}월 잔액 요약 (border: 1.5px solid #475569, no fill box, black text)
+      document.getElementById('balance-summary-title').textContent = `${state.month}월 잔액 요약`;
+      document.getElementById('bal-sum-income').textContent = fmt(totalIncome);
+      document.getElementById('bal-sum-expense').textContent = totalExpense > 0 ? `-${fmt(totalExpense)}` : '0원';
+      document.getElementById('bal-highlight-label').textContent = `${state.month}월 잔액`;
+      document.getElementById('bal-highlight-value').textContent = fmt(monthBalance);
+
+      // CARD 3: {M}월 지출 내역
       document.getElementById('expense-card-title').textContent = `${state.month}월 지출 내역`;
-      const modeLbl = state.basis === 'billing' ? '결제주기 기준' : '달력 기준';
-      document.getElementById('expense-card-subtitle').textContent =
-        `${state.year}년 ${state.month}월 · 시트 청구 연동 (${modeLbl})`;
+      document.getElementById('expense-card-subtitle').textContent = `${state.year}년 ${state.month}월 · 시트 연동`;
 
-      const cashNoteParts = [];
-      cashNoteParts.push(`현금 ${fmt(ct.cash)}`);
-      cashNoteParts.push(`계좌이체 ${fmt(ct.transfer)}`);
-      const cashNote = cashNoteParts.join(' · ') + (ct.cashDeposit > 0 ? ' (예금 제외)' : '');
+      const shPeriod = getCardPeriodText(state.year, state.month, 'shinhan');
+      const shNote = (state.year === 2027 && state.month === 1 && RAW_DATA.shinhan_calc && RAW_DATA.shinhan_calc.jan_prepay_deduct > 0)
+        ? `${shPeriod} · 선결제 ${fmt(RAW_DATA.shinhan_calc.jan_prepay_deduct)} 차감`
+        : shPeriod;
+      const lottePeriod = getCardPeriodText(state.year, state.month, 'lotte');
+      const lotteNote = (state.year === 2027 && state.month === 1)
+        ? `${lottePeriod} · 27년 1월 종료 예정`
+        : lottePeriod;
+      const cashNote = `현금 ${fmt(ct.cash)} · 계좌이체 ${fmt(ct.transfer)}` + (ct.cashDeposit > 0 ? ' (예금 제외)' : '');
 
       const expenseItems = [
-        { name: '신한카드(네이버페이)', val: Number(bills.shinhan || 0), note: prepayNote },
-        { name: '국민카드(30만원 실적)', val: Number(bills.kb || 0), note: `${prevM}월 이용분 + 할부/고정` },
-        { name: '삼성카드(50만원 실적)', val: Number(bills.samsung || 0), note: `${prevM}월 이용분` },
-        { name: '롯데카드(30만원 실적)', val: Number(bills.lotte || 0), note: state.year === 2027 && state.month === 1 ? '27년 1월 종료 예정' : `${prevM}월 이용분` },
-        { name: '국민카드(효원)', val: Number(bills.hyowon || 0), note: `${prev2M}/22~${prevM}/21 이용분` },
+        { name: '신한카드(네이버페이)', val: Number(bills.shinhan || 0), note: shNote },
+        { name: '국민카드(30만원 실적)', val: Number(bills.kb || 0), note: getCardPeriodText(state.year, state.month, 'kb') },
+        { name: '삼성카드(50만원 실적)', val: Number(bills.samsung || 0), note: getCardPeriodText(state.year, state.month, 'samsung') },
+        { name: '롯데카드(30만원 실적)', val: Number(bills.lotte || 0), note: lotteNote },
+        { name: '국민카드(효원)', val: Number(bills.hyowon || 0), note: getCardPeriodText(state.year, state.month, 'hyowon') },
         { name: '현금/계좌이체', val: ct.total, note: cashNote },
       ];
       if (customMonthSum > 0) {
@@ -1357,50 +1312,10 @@
       `).join('');
       document.getElementById('expense-card-total').textContent = fmt(totalExpense);
 
-      // CARD 2: {M}월 수입 내역
+      // CARD 4: {M}월 수입 내역 (급여 / 기타 수입 / 수입 합계 only)
       renderIncomeCard();
 
-      // CARD 3: {M}월 잔액 요약
-      const totalIncome = Number(sheetSum.income || 0);
-      const monthBalance = totalIncome - totalExpense;
-      const isNeg = monthBalance < 0;
-
-      document.getElementById('balance-summary-title').textContent = `${state.month}월 잔액 요약`;
-      document.getElementById('bal-sum-income').textContent = fmt(totalIncome);
-      document.getElementById('bal-sum-expense').textContent = totalExpense > 0 ? `-${fmt(totalExpense)}` : '0원';
-
-      const hlBox = document.getElementById('bal-highlight-box');
-      const hlLbl = document.getElementById('bal-highlight-label');
-      const hlVal = document.getElementById('bal-highlight-value');
-      hlLbl.textContent = `${state.month}월 잔액`;
-      hlVal.textContent = fmt(monthBalance);
-      if (isNeg) {
-        hlBox.className = 'mt-3 rounded-2xl px-4 py-3.5 bg-[#FEECEE] flex items-center justify-between gap-2';
-        hlLbl.className = 'text-[14px] font-bold text-[#F04452]';
-        hlVal.className = 'text-[22px] font-extrabold tabular text-[#F04452] tracking-tight';
-      } else {
-        hlBox.className = 'mt-3 rounded-2xl px-4 py-3.5 bg-[#EBF3FE] flex items-center justify-between gap-2';
-        hlLbl.className = 'text-[14px] font-bold text-[#3182F6]';
-        hlVal.className = 'text-[22px] font-extrabold tabular text-[#3182F6] tracking-tight';
-      }
-
-      const balNoteEl = document.getElementById('bal-summary-note');
-      if (state.year === 2027) {
-        const carryFrom26 = Number(RAW_DATA.carryover_from_2026 || 0);
-        const carryWithMonth = Number(RAW_DATA.summary[2027][state.month].carryover_balance || 0) - customMonthSum;
-        balNoteEl.innerHTML = `
-          <span>2026년 이월 ${fmt(carryFrom26)}</span>
-          <span class="tabular font-semibold ${carryWithMonth < 0 ? 'text-[#F04452]' : 'text-[#4E5968]'}">이월 포함 ${fmt(carryWithMonth)}</span>
-        `;
-      } else {
-        const cumBal26 = Number((RAW_DATA.annual_totals && RAW_DATA.annual_totals[2026] && RAW_DATA.annual_totals[2026].balance) || 0) - customMonthSum;
-        balNoteEl.innerHTML = `
-          <span>${state.year}년 누적 잔여금액</span>
-          <span class="tabular font-semibold text-[#4E5968]">${fmt(cumBal26)}</span>
-        `;
-      }
-
-      // CARD 4: 총 합산 자산 (LH 보증금 → 프리드라이프 → 삼성 환급형 보험 → 예금 잔액(#191F28) → 예비저축 → 누적 합산 총액)
+      // CARD 5: 총 합산 자산
       const rs = RAW_DATA.refund_savings;
       const freedCount = state.year === 2027 ? rs.freedlife_count_2027 : rs.freedlife_count_2026;
       const freedTotal = state.year === 2027 ? rs.freedlife_total_2027 : rs.freedlife_total_2026;
@@ -1412,13 +1327,8 @@
       const reserve26 = Number((RAW_DATA.annual_totals && RAW_DATA.annual_totals[2026] && RAW_DATA.annual_totals[2026].reserve_saving) || 0);
       const reserve27 = Number((RAW_DATA.annual_totals && RAW_DATA.annual_totals[2027] && RAW_DATA.annual_totals[2027].reserve_saving) || 0);
       const reserveBal = state.year === 2027 ? (reserve26 + reserve27) : reserve26;
+      const totalAsset = cumBal + lh + refundSum + depositBal + reserveBal;
 
-      const baseBalForAssets = state.year === 2027
-        ? (Number(RAW_DATA.summary[2027][state.month].carryover_balance || 0) - customMonthSum)
-        : (Number((RAW_DATA.annual_totals && RAW_DATA.annual_totals[2026] && RAW_DATA.annual_totals[2026].balance) || 0) - customMonthSum);
-      const totalAsset = baseBalForAssets + lh + refundSum + depositBal + reserveBal;
-
-      document.getElementById('balance-side-value').textContent = fmt(totalAsset);
       const samNote = state.year === 2026 ? ' · 25일 결제 전' : '';
       document.getElementById('assets-breakdown').innerHTML = `
         <div class="flex items-center justify-between"><span>LH 보증금</span><span class="tabular font-semibold text-[#191F28]">${fmt(lh)}</span></div>
@@ -1426,148 +1336,48 @@
         <div class="flex items-center justify-between"><span>삼성 환급형 보험 <span class="text-[10.5px] text-[#8B95A1]">(${samCount}/${rs.samsung_maturity_count}회${samNote})</span></span><span class="tabular font-semibold text-[#191F28]">${fmt(samTotal)}</span></div>
         <div class="flex items-center justify-between"><span>예금 잔액</span><span class="tabular font-semibold text-[#191F28]">${fmt(depositBal)}</span></div>
         <div class="flex items-center justify-between"><span>예비저축</span><span class="tabular font-semibold text-[#191F28]">${fmt(reserveBal)}</span></div>
-        <div class="pt-3 mt-1 border-t border-[#E5E8EB] flex items-center justify-between gap-2">
+        <div class="pt-3 mt-1 border-t border-[#E6E8EC] flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-[14px] font-bold text-[#191F28]">누적 합산 총액</div>
             <div class="text-[10px] text-[#8B95A1]">잔액 + 보증금 + 환급형 + 예금 + 예비저축</div>
           </div>
-          <span class="tabular text-[18px] font-extrabold text-[#3182F6] shrink-0">${fmt(totalAsset)}</span>
+          <span class="tabular text-[19px] font-extrabold text-[#191F28] shrink-0">${fmt(totalAsset)}</span>
         </div>
       `;
 
-      renderCategoryChart(txs);
-      renderTrendChart();
+      // CARD 6: 카테고리별 지출 (심플 텍스트 목록: 카테고리명 + N%)
+      renderCategoryList(txs);
     }
 
-    function renderCategoryChart(txs) {
+    function renderCategoryList(txs) {
+      const periodEl = document.getElementById('cat-list-period');
+      if (periodEl) periodEl.textContent = `${state.year}년 ${state.month}월`;
+      const listEl = document.getElementById('category-share-list');
+      if (!listEl) return;
+
       const totals = {};
       txs.forEach(t => {
-        totals[t.category] = (totals[t.category] || 0) + t.amount;
+        if (isDepositTx(t)) return;
+        const cat = String(t.category || '기타').trim() || '기타';
+        totals[cat] = (totals[cat] || 0) + (Number(t.amount) || 0);
       });
-      const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      const entries = Object.entries(totals).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
       const sum = entries.reduce((a, b) => a + b[1], 0);
-      document.getElementById('cat-chart-total').textContent = sum > 0 ? fmt(sum) : '';
 
-      const empty = document.getElementById('cat-empty');
-      const canvas = document.getElementById('categoryChart');
-      const legend = document.getElementById('category-legend');
-
-      if (categoryChart) { categoryChart.destroy(); categoryChart = null; }
-
-      if (entries.length === 0) {
-        empty.classList.remove('hidden');
-        canvas.style.opacity = '0';
-        legend.innerHTML = '';
+      if (entries.length === 0 || sum <= 0) {
+        listEl.innerHTML = `<div class="py-4 text-center text-[12.5px] text-[#8B95A1]">선택한 월의 상세 지출 기록이 없어요</div>`;
         return;
       }
 
-      empty.classList.add('hidden');
-      canvas.style.opacity = '1';
-
-      const labels = entries.map(e => e[0]);
-      const values = entries.map(e => e[1]);
-      const colors = labels.map(l => CATEGORY_COLORS[l] || '#94A3B8');
-
-      categoryChart = new Chart(canvas.getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels,
-          datasets: [{
-            data: values,
-            backgroundColor: colors,
-            borderWidth: 2,
-            borderColor: '#FFFFFF',
-            hoverOffset: 5,
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '66%',
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${ctx.label}: ${fmt(ctx.raw)} (${((ctx.raw / sum) * 100).toFixed(1)}%)`
-              }
-            }
-          }
-        }
-      });
-
-      const topEntries = entries.slice(0, 6);
-      legend.innerHTML = topEntries.map(([name, val]) => {
-        const pct = ((val / sum) * 100).toFixed(1);
-        const col = CATEGORY_COLORS[name] || '#94A3B8';
+      listEl.innerHTML = entries.map(([cat, val]) => {
+        const pct = Math.round((val / sum) * 100);
         return `
-          <div class="flex items-center justify-between text-[12px]">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
-              <span class="font-medium text-[#333D4B] truncate">${escapeHtml(name)}</span>
-              <span class="text-[#8B95A1] tabular">${pct}%</span>
-            </div>
-            <span class="font-bold text-[#191F28] tabular">${fmt(val)}</span>
+          <div class="flex items-center justify-between py-1.5 border-b border-[#F2F4F6] last:border-0">
+            <span class="font-medium text-[#191F28]">${escapeHtml(cat)}</span>
+            <span class="tabular font-bold text-[#4E5968]">${pct}%</span>
           </div>
         `;
       }).join('');
-    }
-
-    function renderTrendChart() {
-      const canvas = document.getElementById('trendChart');
-      if (trendChart) { trendChart.destroy(); trendChart = null; }
-
-      const labels = Array.from({length: 12}, (_, i) => `${i+1}월`);
-      const values = [];
-      for (let m = 1; m <= 12; m++) {
-        values.push(monthlyTrendExpense(state.year, m));
-      }
-
-      document.getElementById('trend-title').textContent = `${state.year}년 월별 지출 추이`;
-      document.getElementById('trend-note').textContent = state.basis === 'billing'
-        ? (state.year === 2027 ? '신한 결제주기 · 예정 포함' : '신한카드 결제주기 반영')
-        : (state.year === 2027 ? '예정 고정지출 포함' : '통합 가계부 기준');
-
-      const bgColors = values.map((_, i) => (i + 1 === state.month ? '#3182F6' : '#DCE7FE'));
-
-      trendChart = new Chart(canvas.getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: '월 지출',
-            data: values,
-            backgroundColor: bgColors,
-            borderRadius: 6,
-            maxBarThickness: 22,
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${fmt(ctx.raw)}`
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { font: { size: 10 }, color: '#8B95A1' }
-            },
-            y: {
-              grid: { color: '#F2F4F6' },
-              ticks: {
-                font: { size: 10 },
-                color: '#8B95A1',
-                callback: (v) => fmtShort(v)
-              }
-            }
-          }
-        }
-      });
     }
 
     function renderCards() {
@@ -1668,31 +1478,6 @@
         periodPrepay = Math.max(periodPrepay, RAW_DATA.shinhan_calc.jan_prepay_deduct);
       }
 
-      // Other payments list (standalone prepayment card removed; deduction shown inline)
-      document.getElementById('other-pay-period').textContent = state.basis === 'billing'
-        ? `${state.year}년 ${state.month}월 (신한 ${winCard.shortLabel})`
-        : `${state.year}년 ${state.month}월 (달력 기준)`;
-      document.getElementById('other-payments-list').innerHTML = OTHER_PAYMENTS.map(op => {
-        const list = txs.filter(t => t.payment === op.key);
-        const rawSum = list.reduce((a, b) => a + b.amount, 0);
-        const isSh = op.key === '신한카드(네이버페이)';
-        const hasPrepayDeduction = isSh && periodPrepay > 0;
-        const displaySum = hasPrepayDeduction ? Math.max(0, rawSum - periodPrepay) : rawSum;
-        return `
-          <div class="flex items-center justify-between py-2 border-b border-[#F2F4F6] last:border-0">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[13px] font-semibold text-[#191F28]">${op.key}</span>
-                ${isSh && state.basis === 'billing' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E8F3FF] text-[#1B64DA]">${winCard.shortLabel}</span>` : ''}
-                ${hasPrepayDeduction ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E6F7EF] text-[#00A862]">선결제 -${fmt(periodPrepay)}</span>` : ''}
-              </div>
-              <div class="text-[11px] text-[#8B95A1] mt-0.5">${op.desc} · ${list.length}건</div>
-              ${hasPrepayDeduction ? `<div class="text-[11px] text-[#00A862] font-semibold tabular mt-0.5">원사용액 ${fmt(rawSum)} · 선결제 -${fmt(periodPrepay)} 차감 반영</div>` : ''}
-            </div>
-            <div class="text-[14px] font-bold tabular text-[#191F28] shrink-0">${fmt(displaySum)}</div>
-          </div>
-        `;
-      }).join('');
     }
 
     function renderHistory() {
@@ -2460,47 +2245,31 @@
       if (!periodEl || !totalEl || !rowsEl) return;
 
       periodEl.textContent = `${state.month}월`;
-      const hasDetail = Boolean(RAW_DATA.income_rows && RAW_DATA.income_rows[state.year]);
       const sheetSum = (RAW_DATA.summary && RAW_DATA.summary[state.year] && RAW_DATA.summary[state.year][state.month]) || { income: 0 };
       const totalInc = Number(sheetSum.income) || 0;
       totalEl.textContent = fmt(totalInc);
 
-      if (!hasDetail) {
-        rowsEl.innerHTML = `<div class="text-[12px] text-[#8B95A1] bg-[#F9FAFB] rounded-2xl px-3 py-2.5">Apps Script를 v19로 배포하면 항목별(승복·효원·기타수입) 금액이 표시됩니다. 지금은 <span class="font-bold text-[#00A862]">+ 수입</span> 버튼으로 바로 입력할 수 있어요.</div>`;
-        return;
+      const hasDetail = Boolean(RAW_DATA.income_rows && RAW_DATA.income_rows[state.year]);
+      let salarySum = 0;
+      let etcSum = 0;
+      if (hasDetail) {
+        salarySum = getIncomeEntry(state.year, state.month, '승복').value + getIncomeEntry(state.year, state.month, '효원').value;
+        etcSum = getIncomeEntry(state.year, state.month, '기타수입').value;
+      } else {
+        salarySum = totalInc;
+        etcSum = 0;
       }
 
-      rowsEl.innerHTML = INCOME_ITEMS.map(it => {
-        const entry = getIncomeEntry(state.year, state.month, it.key);
-        const formulaBadge = entry.formula
-          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#EBF3FE] text-[#3182F6] font-semibold tabular">${escapeHtml(entry.formula)}</span>`
-          : '';
-        const memoLine = entry.memo
-          ? `<div class="text-[11px] text-[#8B95A1] truncate mt-0.5">${escapeHtml(entry.memo)}</div>`
-          : '';
-        return `
-          <button type="button" data-edit-income-item="${escapeHtml(it.key)}" class="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-[#F9FAFB] hover:bg-[#F2F4F6] active:scale-[0.99] transition">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[13.5px] font-bold text-[#191F28]">${escapeHtml(it.key)}</span>
-                <span class="text-[10.5px] text-[#8B95A1]">${escapeHtml(entry.payDay || it.payDay)}</span>
-                ${formulaBadge}
-              </div>
-              ${memoLine}
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[13.5px] font-extrabold tabular ${entry.value > 0 ? 'text-[#191F28]' : 'text-[#B0B8C1]'}">${entry.value > 0 ? fmt(entry.value) : '미입력'}</div>
-              <div class="text-[10px] font-semibold text-[#8B95A1]">수정 ✎</div>
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      rowsEl.querySelectorAll('[data-edit-income-item]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          openIncomeModal(btn.dataset.editIncomeItem, 'set');
-        });
-      });
+      rowsEl.innerHTML = `
+        <div class="flex items-center justify-between py-1.5 border-b border-[#F2F4F6]">
+          <span class="font-medium text-[#191F28]">급여</span>
+          <span class="tabular font-bold text-[#191F28]">${fmt(salarySum)}</span>
+        </div>
+        <div class="flex items-center justify-between py-1.5">
+          <span class="font-medium text-[#191F28]">기타 수입</span>
+          <span class="tabular font-bold text-[#191F28]">${fmt(etcSum)}</span>
+        </div>
+      `;
     }
 
     function updateIncomeModalInfo() {
@@ -2639,16 +2408,6 @@
     }
 
     function bindEvents() {
-      document.getElementById('btn-basis-billing').addEventListener('click', () => {
-        state.basis = 'billing';
-        showToast('신한카드 결제주기 기준(전월 12일~당월 11일)으로 집계합니다.');
-        renderAll();
-      });
-      document.getElementById('btn-basis-calendar').addEventListener('click', () => {
-        state.basis = 'calendar';
-        showToast('달력 월 기준으로 전체 결제수단을 집계합니다.');
-        renderAll();
-      });
       document.getElementById('btn-toggle-deferred').addEventListener('click', () => {
         state.showDeferred = !state.showDeferred;
         renderHistory();

@@ -126,7 +126,7 @@
             <i data-lucide="wallet" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-[15px] font-bold tracking-tight leading-tight">일정 및 가계부</div>
+            <div class="flex items-center gap-1.5 min-w-0"><span class="text-[15px] font-bold tracking-tight leading-tight truncate">일정 및 가계부</span><span id="header-today-badge" class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#E8F3FF] text-[#1B64DA] text-[10px] font-bold tabular whitespace-nowrap shrink-0"></span></div>
             <div id="sync-status" class="text-[11px] text-[#8B95A1] leading-tight">시트 동기화 중...</div>
           </div>
         </div>
@@ -425,7 +425,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-[#00C471] ml-1"></span>식사
               </span>
             </div>
-            <button id="btn-sch-today" type="button" class="text-[11px] font-bold text-[#3182F6] bg-[#E8F3FF] px-2.5 py-1 rounded-full">오늘</button>
+            <button id="btn-sch-today" type="button" class="text-[11px] font-bold text-[#3182F6] bg-[#E8F3FF] px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 tabular">오늘</button>
           </div>
           <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-[#8B95A1] mb-1">
             <div class="text-[#F04452]">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-[#3182F6]">토</div>
@@ -970,9 +970,18 @@
       }
     }
 
+    function getTodayPartsKST() {
+      const dateStr = getTodayKST();
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const w = ['일', '월', '화', '수', '목', '금', '토'][new Date(y, m - 1, d).getDay()];
+      return { dateStr, year: y, month: m, day: d, weekday: w, shortLabel: `${m}/${d}(${w})` };
+    }
+
+    const _initTodayKST = getTodayPartsKST();
+
     const state = {
-      year: 2026,
-      month: 12,
+      year: _initTodayKST.year,
+      month: _initTodayKST.month,
       tab: 'home',
       search: '',
       typeFilter: '전체',
@@ -1854,7 +1863,16 @@
       });
     }
 
+    function renderTodayBadges() {
+      const t = getTodayPartsKST();
+      const hdrBadge = document.getElementById('header-today-badge');
+      if (hdrBadge) hdrBadge.textContent = t.shortLabel;
+      const schTodayBtn = document.getElementById('btn-sch-today');
+      if (schTodayBtn) schTodayBtn.textContent = `오늘 ${t.shortLabel}`;
+    }
+
     function renderAll() {
+      renderTodayBadges();
       if (!RAW_DATA) return;
       const syncEl = document.getElementById('sync-status');
       const hasTasksField = Array.isArray(RAW_DATA.tasks);
@@ -3038,6 +3056,11 @@
           }
           RAW_DATA = json.data;
           state.customTxs = [];
+          const availYears = Object.keys((RAW_DATA && RAW_DATA.summary) || {}).map(Number).filter(Boolean).sort((a, b) => a - b);
+          if (availYears.length > 0 && !availYears.includes(state.year)) {
+            state.year = availYears[availYears.length - 1];
+            state.month = state.year === _initTodayKST.year ? _initTodayKST.month : 12;
+          }
           initSelectors();
           setLoading(false);
           renderAll();

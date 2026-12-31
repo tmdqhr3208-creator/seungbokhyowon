@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>일정 및 가계부</title>
-  <meta name="theme-color" content="#3182F6" />
+  <meta name="theme-color" content="#F5F7FA" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -17,25 +17,26 @@
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F6F7F9;
+      --bg: #F5F7FA;
       --surface: #FFFFFF;
-      --ink: #191F28;
-      --ink-sub: #4E5968;
-      --ink-muted: #8B95A1;
+      --ink: #1D2430;
+      --ink-sub: #4A5568;
+      --ink-muted: #8892A0;
       --blue: #3182F6;
-      --blue-soft: #EEF4FF;
+      --blue-soft: #EBF1F8;
       --green: #059669;
       --green-soft: #ECFDF5;
       --red: #E11D48;
       --red-soft: #FFF1F2;
       --amber: #D97706;
       --amber-soft: #FFFBEB;
-      --border: #E6E8EC;
+      --border: #EEF1F5;
+      --frost-shadow: 0 4px 20px rgba(29, 36, 48, 0.045);
     }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body {
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      background: #EFF1F4;
+      background: #EBF0F6;
       color: var(--ink);
       margin: 0;
       min-height: 100vh;
@@ -52,10 +53,50 @@
     .tabular { font-variant-numeric: tabular-nums; }
     .toss-card {
       background: var(--surface);
-      border-radius: 18px;
-      padding: 18px;
-      border: 1px solid var(--border);
-      box-shadow: none;
+      border-radius: 22px;
+      padding: 20px;
+      border: none;
+      box-shadow: var(--frost-shadow);
+    }
+    .frost-hero {
+      background: linear-gradient(135deg, #EBF1F8 0%, #F3F6FA 100%);
+      border-radius: 24px;
+      padding: 20px;
+      border: none;
+      box-shadow: var(--frost-shadow);
+    }
+    .frost-card {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px;
+      border: none;
+      box-shadow: var(--frost-shadow);
+    }
+    .frost-badge {
+      display: inline-block;
+      background: #EBF1F8;
+      color: #4A5B73;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .frost-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #F5F7FA;
+      border-radius: 10px;
+      padding: 6px 10px;
+      border: none;
+    }
+    .frost-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
     }
     .month-strip {
       scrollbar-width: none;
@@ -126,7 +167,7 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 min-w-0"><span class="text-[15px] font-bold tracking-tight leading-tight truncate">일정 및 가계부</span><span id="header-today-badge" class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-[#E8F3FF] text-[#1B64DA] text-[10px] font-bold tabular whitespace-nowrap shrink-0"></span></div>
-            <div id="sync-status" class="text-[11px] text-[#8B95A1] leading-tight">시트 동기화 중...</div>
+            <div id="sync-status" class="text-[11px] text-[#8892A0] leading-tight">시트 동기화 중...</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -176,88 +217,84 @@
         <button id="btn-reset-preview" type="button" class="text-[11px] font-bold underline shrink-0">초기화</button>
       </div>
 
-      <!-- TAB 1: 홈 / 요약 (v32 6-card minimal layout) -->
+      <!-- TAB 1: 홈 / 요약 (v33 Cloud Frost Minimal layout) -->
       <section id="tab-home" class="space-y-3.5">
         <!-- CARD 1: {YYYY}년 누적 잔여금액 -->
-        <div id="cum-balance-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1.5px solid #475569;">
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <h2 id="cum-balance-title" class="text-[22px] font-extrabold text-[#191F28] tracking-tight">2026년 누적 잔여금액</h2>
-              <div id="cum-balance-note" class="text-[11px] text-[#8B95A1] mt-0.5 hidden"></div>
-            </div>
-            <div id="cum-balance-value" class="text-[22px] font-extrabold tabular text-[#191F28] tracking-tight shrink-0">0원</div>
-          </div>
+        <div id="cum-balance-card" class="frost-hero">
+          <h2 id="cum-balance-title" class="text-[13.5px] font-semibold text-[#4A5B73]">2026년 누적 잔여금액</h2>
+          <div id="cum-balance-value" class="text-[26px] font-extrabold tabular text-[#1D2430] tracking-tight leading-tight mt-1">0원</div>
+          <div id="cum-balance-note" class="text-[11px] text-[#8892A0] mt-1 hidden"></div>
         </div>
 
         <!-- CARD 2: {M}월 잔액 요약 -->
-        <div id="balance-summary-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1.5px solid #475569;">
+        <div id="balance-summary-card" class="frost-card">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 id="balance-summary-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight">12월 잔액 요약</h2>
-            <span class="text-[11px] font-medium text-[#8B95A1]">수입 합계 - 총 지출 금액</span>
+            <h2 id="balance-summary-title" class="text-[16px] font-extrabold text-[#1D2430] tracking-tight">12월 잔액 요약</h2>
+            <span class="text-[11px] font-medium text-[#8892A0]">수입 합계 - 총 지출 금액</span>
           </div>
           <div class="space-y-1.5 text-[13px] text-[#4E5968]">
             <div class="flex items-center justify-between">
               <span>수입 합계</span>
-              <span id="bal-sum-income" class="tabular font-semibold text-[#191F28]">0원</span>
+              <span id="bal-sum-income" class="tabular font-semibold text-[#1D2430]">0원</span>
             </div>
             <div class="flex items-center justify-between">
               <span>총 지출 금액</span>
-              <span id="bal-sum-expense" class="tabular font-semibold text-[#191F28]">-0원</span>
+              <span id="bal-sum-expense" class="tabular font-semibold text-[#1D2430]">-0원</span>
             </div>
           </div>
-          <div class="mt-3 pt-3 border-t border-[#E6E8EC] flex items-center justify-between gap-2">
-            <span id="bal-highlight-label" class="text-[14px] font-bold text-[#191F28]">12월 잔액</span>
-            <span id="bal-highlight-value" class="text-[22px] font-extrabold tabular text-[#191F28] tracking-tight">0원</span>
+          <div class="mt-3 pt-3 border-t border-[#EEF1F5] flex items-center justify-between gap-2">
+            <span id="bal-highlight-label" class="text-[14px] font-bold text-[#1D2430]">12월 잔액</span>
+            <span id="bal-highlight-value" class="text-[22px] font-extrabold tabular text-[#1D2430] tracking-tight">0원</span>
           </div>
-          <div id="bal-deposit-note" class="hidden mt-1.5 text-right text-[11px] text-[#8B95A1] tabular"></div>
+          <div class="mt-2 flex justify-end"><span id="bal-deposit-note" class="hidden frost-badge tabular"></span></div>
         </div>
 
         <!-- CARD 3: {M}월 지출 내역 -->
-        <div id="expense-detail-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1px solid #E6E8EC;">
+        <div id="expense-detail-card" class="frost-card">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 id="expense-card-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight">12월 지출 내역</h2>
-            <span id="expense-card-subtitle" class="text-[11px] font-medium text-[#8B95A1]">2026년 12월 · 시트 연동</span>
+            <h2 id="expense-card-title" class="text-[16px] font-extrabold text-[#1D2430] tracking-tight">12월 지출 내역</h2>
+            <span id="expense-card-subtitle" class="text-[11px] font-medium text-[#8892A0]">2026년 12월 · 시트 연동</span>
           </div>
           <div id="expense-card-rows" class="space-y-2.5 text-[13px]"></div>
-          <div class="mt-3 pt-3 border-t border-[#E6E8EC] flex items-center justify-between gap-2">
+          <div class="mt-3 pt-3 border-t border-[#EEF1F5] flex items-center justify-between gap-2">
             <div>
-              <div class="text-[14px] font-bold text-[#191F28]">총 지출 금액</div>
-              <div class="text-[10.5px] text-[#8B95A1]">5개 카드 청구 + 현금/계좌이체</div>
+              <div class="text-[14px] font-bold text-[#1D2430]">총 지출 금액</div>
+              <div class="text-[10.5px] text-[#8892A0]">5개 카드 청구 + 현금/계좌이체</div>
             </div>
-            <div id="expense-card-total" class="text-[19px] font-extrabold tabular text-[#191F28] shrink-0">0원</div>
+            <div id="expense-card-total" class="text-[19px] font-extrabold tabular text-[#1D2430] shrink-0">0원</div>
           </div>
         </div>
 
         <!-- CARD 4: {M}월 수입 내역 -->
-        <div id="income-summary-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1px solid #E6E8EC;">
+        <div id="income-summary-card" class="frost-card">
           <div class="flex items-center justify-between gap-2 mb-3">
-            <h2 id="income-card-title" class="text-[16px] font-extrabold text-[#191F28] tracking-tight"><span id="income-card-period">12월</span> 수입 내역</h2>
-            <button id="btn-quick-add-income" type="button" class="px-3 py-1.5 rounded-xl bg-[#F2F4F6] text-[#191F28] text-[12px] font-bold active:scale-95 transition shrink-0">
+            <h2 id="income-card-title" class="text-[16px] font-extrabold text-[#1D2430] tracking-tight"><span id="income-card-period">12월</span> 수입 내역</h2>
+            <button id="btn-quick-add-income" type="button" class="px-3 py-1.5 rounded-xl bg-[#F2F4F6] text-[#1D2430] text-[12px] font-bold active:scale-95 transition shrink-0">
               + 수입
             </button>
           </div>
           <div id="income-card-rows" class="space-y-2 text-[13.5px]"></div>
-          <div class="mt-3 pt-3 border-t border-[#E6E8EC] flex items-center justify-between gap-2">
-            <span class="text-[14px] font-bold text-[#191F28]">수입 합계</span>
-            <span id="income-card-total" class="text-[19px] font-extrabold tabular text-[#191F28] shrink-0">0원</span>
+          <div class="mt-3 pt-3 border-t border-[#EEF1F5] flex items-center justify-between gap-2">
+            <span class="text-[14px] font-bold text-[#1D2430]">수입 합계</span>
+            <span id="income-card-total" class="text-[19px] font-extrabold tabular text-[#1D2430] shrink-0">0원</span>
           </div>
         </div>
 
         <!-- CARD 5: 총 합산 자산 -->
-        <div id="total-assets-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1px solid #E6E8EC;">
+        <div id="total-assets-card" class="frost-card">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-[16px] font-extrabold text-[#191F28] tracking-tight">총 합산 자산</h2>
+            <h2 class="text-[16px] font-extrabold text-[#1D2430] tracking-tight">총 합산 자산</h2>
           </div>
           <div id="assets-breakdown" class="text-[13px] text-[#4E5968] space-y-2"></div>
         </div>
 
         <!-- CARD 6: 카테고리별 지출 (심플 텍스트 목록) -->
-        <div id="category-list-card" class="bg-white rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.02)]" style="border: 1px solid #E6E8EC;">
+        <div id="category-list-card" class="frost-card">
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-[16px] font-extrabold text-[#191F28] tracking-tight">카테고리별 지출</h2>
-            <span id="cat-list-period" class="text-[11px] font-medium text-[#8B95A1]"></span>
+            <h2 class="text-[16px] font-extrabold text-[#1D2430] tracking-tight">카테고리별 지출</h2>
+            <span id="cat-list-period" class="text-[11px] font-medium text-[#8892A0]"></span>
           </div>
-          <div id="category-share-list" class="grid grid-cols-2 gap-x-5 gap-y-1 text-[12.5px]"></div>
+          <div id="category-share-list" class="grid grid-cols-2 gap-2 text-[12.5px]"></div>
         </div>
       </section>
 
@@ -267,8 +304,8 @@
         <div class="toss-card">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-[12px] text-[#8B95A1] font-medium">실적 목표 3개 카드 통합 (국민 · 롯데 · 삼성)</div>
-              <div id="combo-pct" class="text-[26px] font-extrabold tabular text-[#191F28] mt-0.5 leading-none">0%</div>
+              <div class="text-[12px] text-[#8892A0] font-medium">실적 목표 3개 카드 통합 (국민 · 롯데 · 삼성)</div>
+              <div id="combo-pct" class="text-[26px] font-extrabold tabular text-[#1D2430] mt-0.5 leading-none">0%</div>
             </div>
             <span id="combo-badge" class="px-3 py-1.5 rounded-full text-[12px] font-bold shrink-0">0/3 달성</span>
           </div>
@@ -276,10 +313,10 @@
             <div id="combo-bar" class="progress-fill h-full rounded-full bg-[#3182F6]" style="width: 0%"></div>
           </div>
           <div class="mt-2.5 flex items-center justify-between text-[12px]">
-            <span class="text-[#8B95A1]">인정 실적 <strong id="combo-used" class="text-[#191F28] tabular">0원</strong></span>
-            <span class="text-[#8B95A1]">목표 합계 <strong class="text-[#191F28] tabular">1,100,000원</strong></span>
+            <span class="text-[#8892A0]">인정 실적 <strong id="combo-used" class="text-[#1D2430] tabular">0원</strong></span>
+            <span class="text-[#8892A0]">목표 합계 <strong class="text-[#1D2430] tabular">1,100,000원</strong></span>
           </div>
-          <div class="mt-3 pt-3 border-t border-[#F2F4F6] flex flex-wrap gap-1.5" id="combo-chips"></div>
+          <div class="mt-3 pt-3 border-t border-[#EEF1F5] flex flex-wrap gap-1.5" id="combo-chips"></div>
         </div>
 
         <!-- Target Cards List -->
@@ -292,9 +329,9 @@
         <!-- Search & Filters -->
         <div class="toss-card space-y-2.5">
           <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-[#8B95A1] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-[#8892A0] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             <input id="filter-search" type="text" placeholder="사용처, 메모, 카테고리 검색" class="w-full bg-[#F2F4F6] rounded-xl pl-10 pr-9 py-2.5 text-[13px] outline-none focus:ring-2 focus:ring-[#3182F6]/30" />
-            <button id="btn-clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#8B95A1]">
+            <button id="btn-clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#8892A0]">
               <i data-lucide="x-circle" class="w-4 h-4"></i>
             </button>
           </div>
@@ -306,7 +343,7 @@
               <button data-type="고정지출" type="button" class="px-3 py-1.5 rounded-full text-[12px] font-semibold">고정</button>
               <button data-type="변동지출" type="button" class="px-3 py-1.5 rounded-full text-[12px] font-semibold">변동</button>
             </div>
-            <button id="btn-reset-filters" type="button" class="text-[11px] font-semibold text-[#8B95A1] hover:text-[#3182F6]">필터 초기화</button>
+            <button id="btn-reset-filters" type="button" class="text-[11px] font-semibold text-[#8892A0] hover:text-[#3182F6]">필터 초기화</button>
           </div>
 
           <!-- Quick Payment Chips -->
@@ -325,8 +362,8 @@
 
         <!-- Filtered Summary Bar -->
         <div class="flex items-center justify-between px-1 text-[12px]">
-          <span class="text-[#8B95A1]">조회 결과 <strong id="history-count" class="text-[#191F28] tabular">0건</strong></span>
-          <span class="text-[#8B95A1]">합계 <strong id="history-sum" class="text-[#3182F6] tabular font-bold">0원</strong></span>
+          <span class="text-[#8892A0]">조회 결과 <strong id="history-count" class="text-[#1D2430] tabular">0건</strong></span>
+          <span class="text-[#8892A0]">합계 <strong id="history-sum" class="text-[#3182F6] tabular font-bold">0원</strong></span>
         </div>
 
         <!-- Next-month Shinhan billing exclusion notice -->
@@ -344,9 +381,9 @@
       <section id="tab-schedule" class="hidden space-y-3.5">
         <!-- Slim Schedule/Task Search Bar -->
         <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-[#8B95A1] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <i data-lucide="search" class="w-4 h-4 text-[#8892A0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
           <input id="sch-search-input" type="search" placeholder="일정, 할일 검색" autocomplete="off"
-            class="w-full h-10 bg-white border border-[#E6E8EC] rounded-2xl pl-9 pr-9 text-[13px] text-[#191F28] placeholder-[#8B95A1] outline-none focus:border-[#3182F6] focus:ring-2 focus:ring-[#3182F6]/15 transition" />
+            class="w-full h-10 bg-white border border-[#EEF1F5] rounded-2xl pl-9 pr-9 text-[13px] text-[#1D2430] placeholder-[#8892A0] outline-none focus:border-[#3182F6] focus:ring-2 focus:ring-[#3182F6]/15 transition" />
           <button id="btn-sch-search-clear" type="button" aria-label="검색어 지우기"
             class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#6B7684] flex items-center justify-center transition">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -362,7 +399,7 @@
         <div class="toss-card p-3.5">
           <div class="flex items-center justify-between mb-2.5 px-1 gap-2">
             <div class="flex items-center gap-2 flex-wrap min-w-0">
-              <h2 id="sch-month-title" class="text-[15px] font-extrabold text-[#191F28]">2026년 12월</h2>
+              <h2 id="sch-month-title" class="text-[15px] font-extrabold text-[#1D2430]">2026년 12월</h2>
               <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6B7684]">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#3182F6]"></span>일정
                 <span class="w-1.5 h-1.5 rounded-full bg-[#8B5CF6] ml-1"></span>할일
@@ -371,7 +408,7 @@
             </div>
             <button id="btn-sch-today" type="button" class="text-[11px] font-bold text-[#3182F6] bg-[#E8F3FF] px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 tabular">오늘</button>
           </div>
-          <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-[#8B95A1] mb-1">
+          <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-[#8892A0] mb-1">
             <div class="text-[#F04452]">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-[#3182F6]">토</div>
           </div>
           <div id="sch-calendar-grid" class="grid grid-cols-7 gap-y-1 text-center"></div>
@@ -382,10 +419,10 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <div id="sch-selected-label" class="text-[15px] font-extrabold text-[#191F28]">12월 23일 (수)</div>
+                <div id="sch-selected-label" class="text-[15px] font-extrabold text-[#1D2430]">12월 23일 (수)</div>
                 <button id="btn-open-gcal-day" type="button" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#F2F4F6] hover:bg-[#E8F3FF] text-[#4E5968] hover:text-[#1B64DA] text-[10px] font-bold transition shrink-0">구글 캘린더 ↗</button>
               </div>
-              <div class="text-[11px] text-[#8B95A1]">항목을 누르면 해당 날짜 구글 캘린더로 이동합니다</div>
+              <div class="text-[11px] text-[#8892A0]">항목을 누르면 해당 날짜 구글 캘린더로 이동합니다</div>
             </div>
             <div class="flex gap-1 shrink-0">
               <button id="btn-quick-add-sch" type="button" class="px-2 py-1.5 rounded-xl bg-[#E8F3FF] text-[#1B64DA] text-[11px] font-bold active:scale-95 transition">+ 일정</button>
@@ -398,25 +435,25 @@
           <div>
             <div class="flex items-center gap-1.5 text-[12px] font-bold text-[#333D4B] mb-2">
               <span class="w-2 h-2 rounded-full bg-[#3182F6]"></span>일정
-              <span id="sch-day-count" class="text-[11px] font-medium text-[#8B95A1]">0건</span>
+              <span id="sch-day-count" class="text-[11px] font-medium text-[#8892A0]">0건</span>
             </div>
             <div id="sch-day-list" class="space-y-2"></div>
           </div>
 
           <!-- Tasks (할일) List -->
-          <div class="pt-3 border-t border-[#F2F4F6]">
+          <div class="pt-3 border-t border-[#EEF1F5]">
             <div class="flex items-center gap-1.5 text-[12px] font-bold text-[#333D4B] mb-2">
               <span class="w-2 h-2 rounded-full bg-[#8B5CF6]"></span>할일
-              <span id="task-day-count" class="text-[11px] font-medium text-[#8B95A1]">0건</span>
+              <span id="task-day-count" class="text-[11px] font-medium text-[#8892A0]">0건</span>
             </div>
             <div id="task-day-list" class="space-y-2"></div>
           </div>
 
           <!-- Meals List -->
-          <div class="pt-3 border-t border-[#F2F4F6]">
+          <div class="pt-3 border-t border-[#EEF1F5]">
             <div class="flex items-center gap-1.5 text-[12px] font-bold text-[#333D4B] mb-2">
               <span class="w-2 h-2 rounded-full bg-[#00C471]"></span>식사메뉴
-              <span id="meal-day-count" class="text-[11px] font-medium text-[#8B95A1]">0건</span>
+              <span id="meal-day-count" class="text-[11px] font-medium text-[#8892A0]">0건</span>
             </div>
             <div id="meal-day-list" class="space-y-2"></div>
           </div>
@@ -426,10 +463,10 @@
         <div id="overdue-tasks-card" class="toss-card space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[14px] font-extrabold text-[#191F28]">밀린 할일</span>
+              <span class="text-[14px] font-extrabold text-[#1D2430]">밀린 할일</span>
               <span id="overdue-tasks-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F5F3FF] text-[#7C3AED] tabular">0</span>
             </div>
-            <span class="text-[11px] text-[#8B95A1] shrink-0">체크하면 목록에서 사라져요</span>
+            <span class="text-[11px] text-[#8892A0] shrink-0">체크하면 목록에서 사라져요</span>
           </div>
           <div id="overdue-tasks-list" class="space-y-2"></div>
         </div>
@@ -467,8 +504,8 @@
         <div class="w-10 h-1 bg-[#E5E8EB] rounded-full mx-auto mb-3.5"></div>
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 class="text-[17px] font-extrabold text-[#191F28]">무엇을 추가할까요?</h3>
-            <p class="text-[11px] text-[#8B95A1] mt-0.5">어느 탭에서든 바로 지출·수입·일정·할일·식사메뉴를 등록할 수 있어요.</p>
+            <h3 class="text-[17px] font-extrabold text-[#1D2430]">무엇을 추가할까요?</h3>
+            <p class="text-[11px] text-[#8892A0] mt-0.5">어느 탭에서든 바로 지출·수입·일정·할일·식사메뉴를 등록할 수 있어요.</p>
           </div>
           <button id="btn-close-quick-add" type="button" class="w-8 h-8 rounded-full bg-[#F2F4F6] flex items-center justify-center text-[#4E5968]" aria-label="닫기">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -480,8 +517,8 @@
               <i data-lucide="trending-up" class="w-5 h-5"></i>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="text-[15px] font-bold text-[#191F28]">수입 추가</div>
-              <div class="text-[12px] text-[#8B95A1]">월급 기타수입 등록</div>
+              <div class="text-[15px] font-bold text-[#1D2430]">수입 추가</div>
+              <div class="text-[12px] text-[#8892A0]">월급 기타수입 등록</div>
             </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-[#B0B8C1] shrink-0"></i>
           </button>
@@ -490,8 +527,8 @@
               <i data-lucide="wallet" class="w-5 h-5"></i>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="text-[15px] font-bold text-[#191F28]">지출 추가</div>
-              <div class="text-[12px] text-[#8B95A1]">카드·현금 지출 내역 등록</div>
+              <div class="text-[15px] font-bold text-[#1D2430]">지출 추가</div>
+              <div class="text-[12px] text-[#8892A0]">카드·현금 지출 내역 등록</div>
             </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-[#B0B8C1] shrink-0"></i>
           </button>
@@ -500,8 +537,8 @@
               <i data-lucide="calendar-plus" class="w-5 h-5"></i>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="text-[15px] font-bold text-[#191F28]">일정 추가</div>
-              <div class="text-[12px] text-[#8B95A1]">달력에 새 일정 등록</div>
+              <div class="text-[15px] font-bold text-[#1D2430]">일정 추가</div>
+              <div class="text-[12px] text-[#8892A0]">달력에 새 일정 등록</div>
             </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-[#B0B8C1] shrink-0"></i>
           </button>
@@ -510,8 +547,8 @@
               <i data-lucide="check-square" class="w-5 h-5"></i>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="text-[15px] font-bold text-[#191F28]">할일 추가</div>
-              <div class="text-[12px] text-[#8B95A1]">체크리스트 할일 등록</div>
+              <div class="text-[15px] font-bold text-[#1D2430]">할일 추가</div>
+              <div class="text-[12px] text-[#8892A0]">체크리스트 할일 등록</div>
             </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-[#B0B8C1] shrink-0"></i>
           </button>
@@ -520,8 +557,8 @@
               <i data-lucide="utensils" class="w-5 h-5"></i>
             </div>
             <div class="flex-1 min-w-0">
-              <div class="text-[15px] font-bold text-[#191F28]">식사메뉴 추가</div>
-              <div class="text-[12px] text-[#8B95A1]">날짜별 식사 메뉴 등록</div>
+              <div class="text-[15px] font-bold text-[#1D2430]">식사메뉴 추가</div>
+              <div class="text-[12px] text-[#8892A0]">날짜별 식사 메뉴 등록</div>
             </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-[#B0B8C1] shrink-0"></i>
           </button>
@@ -536,8 +573,8 @@
         <div class="w-10 h-1 bg-[#E5E8EB] rounded-full mx-auto mb-3.5"></div>
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 id="add-modal-title" class="text-[17px] font-extrabold text-[#191F28]">새 지출 추가</h3>
-            <p id="add-modal-desc" class="text-[11px] text-[#8B95A1] mt-0.5">해당 연도 시트의 '상세 지출내역' 탭에 실시간으로 저장됩니다.</p>
+            <h3 id="add-modal-title" class="text-[17px] font-extrabold text-[#1D2430]">새 지출 추가</h3>
+            <p id="add-modal-desc" class="text-[11px] text-[#8892A0] mt-0.5">해당 연도 시트의 '상세 지출내역' 탭에 실시간으로 저장됩니다.</p>
           </div>
           <button id="btn-close-add" type="button" class="w-8 h-8 rounded-full bg-[#F2F4F6] flex items-center justify-center text-[#4E5968]">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -624,7 +661,7 @@
       <div class="sheet-panel bg-white rounded-t-[28px] p-5 pb-7 shadow-2xl">
         <div class="w-10 h-1 bg-[#E5E8EB] rounded-full mx-auto mb-3.5"></div>
         <div class="flex items-center justify-between mb-3.5">
-          <h3 id="sch-modal-title" class="text-[17px] font-extrabold text-[#191F28]">일정 추가</h3>
+          <h3 id="sch-modal-title" class="text-[17px] font-extrabold text-[#1D2430]">일정 추가</h3>
           <button id="btn-close-sch-modal" type="button" class="w-8 h-8 rounded-full bg-[#F2F4F6] flex items-center justify-center text-[#4E5968]">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
@@ -632,7 +669,7 @@
 
         <!-- Mode Toggle -->
         <div class="grid grid-cols-3 gap-1.5 bg-[#F2F4F6] p-1 rounded-2xl mb-3.5">
-          <button id="btn-mode-schedule" type="button" class="py-2 rounded-xl text-[13px] font-bold bg-white text-[#191F28] shadow-sm transition">일정</button>
+          <button id="btn-mode-schedule" type="button" class="py-2 rounded-xl text-[13px] font-bold bg-white text-[#1D2430] shadow-sm transition">일정</button>
           <button id="btn-mode-task" type="button" class="py-2 rounded-xl text-[13px] font-semibold text-[#6B7684] transition">할일</button>
           <button id="btn-mode-meal" type="button" class="py-2 rounded-xl text-[13px] font-semibold text-[#6B7684] transition">식사메뉴</button>
         </div>
@@ -729,8 +766,8 @@
         <div class="w-10 h-1 bg-[#E5E8EB] rounded-full mx-auto mb-3.5"></div>
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h3 id="income-modal-title" class="text-[17px] font-extrabold text-[#191F28]">수입 추가</h3>
-            <p id="income-modal-desc" class="text-[11px] text-[#8B95A1] mt-0.5">해당 연도 통합 가계부 시트(5~7행)에 실시간으로 반영됩니다.</p>
+            <h3 id="income-modal-title" class="text-[17px] font-extrabold text-[#1D2430]">수입 추가</h3>
+            <p id="income-modal-desc" class="text-[11px] text-[#8892A0] mt-0.5">해당 연도 통합 가계부 시트(5~7행)에 실시간으로 반영됩니다.</p>
           </div>
           <button id="btn-close-income" type="button" class="w-8 h-8 rounded-full bg-[#F2F4F6] flex items-center justify-center text-[#4E5968]">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -785,7 +822,7 @@
 
           <div id="income-current-info" class="rounded-xl bg-[#F9FAFB] border border-[#E5E8EB] px-3 py-2 text-[11.5px] text-[#4E5968] flex items-center justify-between gap-2">
             <span>현재 저장값</span>
-            <span id="income-current-val" class="font-bold tabular text-[#191F28]">0원</span>
+            <span id="income-current-val" class="font-bold tabular text-[#1D2430]">0원</span>
           </div>
 
           <div>
@@ -793,11 +830,11 @@
             <div class="grid grid-cols-2 gap-2">
               <label class="cursor-pointer">
                 <input type="radio" name="income-mode" value="add" checked class="peer hidden" />
-                <div class="text-center py-2 rounded-xl bg-[#F2F4F6] text-[12px] font-bold text-[#4E5968] peer-checked:bg-[#191F28] peer-checked:text-white transition">기존 금액에 더하기</div>
+                <div class="text-center py-2 rounded-xl bg-[#F2F4F6] text-[12px] font-bold text-[#4E5968] peer-checked:bg-[#1D2430] peer-checked:text-white transition">기존 금액에 더하기</div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="income-mode" value="set" class="peer hidden" />
-                <div class="text-center py-2 rounded-xl bg-[#F2F4F6] text-[12px] font-bold text-[#4E5968] peer-checked:bg-[#191F28] peer-checked:text-white transition">해당 월 덮어쓰기</div>
+                <div class="text-center py-2 rounded-xl bg-[#F2F4F6] text-[12px] font-bold text-[#4E5968] peer-checked:bg-[#1D2430] peer-checked:text-white transition">해당 월 덮어쓰기</div>
               </label>
             </div>
           </div>
@@ -831,8 +868,8 @@
         <div class="w-10 h-1 bg-[#E5E8EB] rounded-full mx-auto mb-3.5"></div>
         <div class="flex items-center justify-between mb-3.5">
           <div>
-            <h3 class="text-[17px] font-extrabold text-[#191F28]">시트 API 연결 설정</h3>
-            <p class="text-[11px] text-[#8B95A1] mt-0.5">Apps Script 웹 앱 URL과 PIN은 이 기기에만 저장됩니다.</p>
+            <h3 class="text-[17px] font-extrabold text-[#1D2430]">시트 API 연결 설정</h3>
+            <p class="text-[11px] text-[#8892A0] mt-0.5">Apps Script 웹 앱 URL과 PIN은 이 기기에만 저장됩니다.</p>
           </div>
           <button id="btn-close-settings" type="button" class="w-8 h-8 rounded-full bg-[#F2F4F6] flex items-center justify-center text-[#4E5968]">
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -862,7 +899,7 @@
     </div>
 
     <!-- Toast -->
-    <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] bg-[#191F28] text-white text-[12px] font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 transition-opacity duration-200 whitespace-nowrap"></div>
+    <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] bg-[#1D2430] text-white text-[12px] font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 transition-opacity duration-200 whitespace-nowrap"></div>
   </div>
 
   <script>
@@ -958,7 +995,7 @@
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
       el.textContent = msg;
-      el.style.background = isError ? '#F04452' : '#191F28';
+      el.style.background = isError ? '#F04452' : '#1D2430';
       el.style.opacity = '1';
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => { el.style.opacity = '0'; }, isError ? 3400 : 2200);
@@ -1130,10 +1167,10 @@
       const b26 = document.getElementById('btn-year-2026');
       const b27 = document.getElementById('btn-year-2027');
       if (state.year === 2026) {
-        b26.className = 'px-3 py-1 rounded-full text-[12px] font-bold bg-white text-[#191F28] shadow-sm transition-all';
+        b26.className = 'px-3 py-1 rounded-full text-[12px] font-bold bg-white text-[#1D2430] shadow-sm transition-all';
         b27.className = 'px-3 py-1 rounded-full text-[12px] font-semibold text-[#6B7684] transition-all';
       } else {
-        b27.className = 'px-3 py-1 rounded-full text-[12px] font-bold bg-white text-[#191F28] shadow-sm transition-all';
+        b27.className = 'px-3 py-1 rounded-full text-[12px] font-bold bg-white text-[#1D2430] shadow-sm transition-all';
         b26.className = 'px-3 py-1 rounded-full text-[12px] font-semibold text-[#6B7684] transition-all';
       }
 
@@ -1270,7 +1307,7 @@
       const totalIncome = Number(sheetSum.income || 0);
       const monthBalance = totalIncome - totalExpense;
 
-      // CARD 2: {M}월 잔액 요약 (border: 1.5px solid #475569, no fill box, black text)
+      // CARD 2: {M}월 잔액 요약 (borderless white Cloud Frost card)
       document.getElementById('balance-summary-title').textContent = `${state.month}월 잔액 요약`;
       document.getElementById('bal-sum-income').textContent = fmt(totalIncome);
       document.getElementById('bal-sum-expense').textContent = totalExpense > 0 ? `-${fmt(totalExpense)}` : '0원';
@@ -1314,12 +1351,12 @@
       }
 
       document.getElementById('expense-card-rows').innerHTML = expenseItems.map(it => `
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#F2F4F6] last:border-0 last:pb-0">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#EEF1F5] last:border-0 last:pb-0">
           <div class="min-w-0">
-            <div class="font-semibold text-[#191F28] text-[13.5px]">${it.name}</div>
-            <div class="text-[11px] text-[#8B95A1]">${it.note}</div>
+            <div class="font-semibold text-[#1D2430] text-[13.5px]">${it.name}</div>
+            <div class="text-[11px] text-[#8892A0]">${it.note}</div>
           </div>
-          <div class="tabular font-bold text-[#191F28] shrink-0">${fmt(it.val)}</div>
+          <div class="tabular font-bold text-[#1D2430] shrink-0">${fmt(it.val)}</div>
         </div>
       `).join('');
       document.getElementById('expense-card-total').textContent = fmt(totalExpense);
@@ -1343,17 +1380,17 @@
 
       const samNote = state.year === 2026 ? ' · 25일 결제 전' : '';
       document.getElementById('assets-breakdown').innerHTML = `
-        <div class="flex items-center justify-between"><span>LH 보증금</span><span class="tabular font-semibold text-[#191F28]">${fmt(lh)}</span></div>
-        <div class="flex items-center justify-between"><span>프리드라이프 <span class="text-[10.5px] text-[#8B95A1]">(${freedCount}/${rs.freedlife_maturity_count}회)</span></span><span class="tabular font-semibold text-[#191F28]">${fmt(freedTotal)}</span></div>
-        <div class="flex items-center justify-between"><span>삼성 환급형 보험 <span class="text-[10.5px] text-[#8B95A1]">(${samCount}/${rs.samsung_maturity_count}회${samNote})</span></span><span class="tabular font-semibold text-[#191F28]">${fmt(samTotal)}</span></div>
-        <div class="flex items-center justify-between"><span>예금 잔액</span><span class="tabular font-semibold text-[#191F28]">${fmt(depositBal)}</span></div>
-        <div class="flex items-center justify-between"><span>예비저축</span><span class="tabular font-semibold text-[#191F28]">${fmt(reserveBal)}</span></div>
-        <div class="pt-3 mt-1 border-t border-[#E6E8EC] flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between"><span>LH 보증금</span><span class="tabular font-semibold text-[#1D2430]">${fmt(lh)}</span></div>
+        <div class="flex items-center justify-between"><span>프리드라이프 <span class="text-[10.5px] text-[#8892A0]">(${freedCount}/${rs.freedlife_maturity_count}회)</span></span><span class="tabular font-semibold text-[#1D2430]">${fmt(freedTotal)}</span></div>
+        <div class="flex items-center justify-between"><span>삼성 환급형 보험 <span class="text-[10.5px] text-[#8892A0]">(${samCount}/${rs.samsung_maturity_count}회${samNote})</span></span><span class="tabular font-semibold text-[#1D2430]">${fmt(samTotal)}</span></div>
+        <div class="flex items-center justify-between"><span>예금 잔액</span><span class="tabular font-semibold text-[#1D2430]">${fmt(depositBal)}</span></div>
+        <div class="flex items-center justify-between"><span>예비저축</span><span class="tabular font-semibold text-[#1D2430]">${fmt(reserveBal)}</span></div>
+        <div class="pt-3 mt-1 border-t border-[#EEF1F5] flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="text-[14px] font-bold text-[#191F28]">누적 합산 총액</div>
-            <div class="text-[10px] text-[#8B95A1]">잔액 + 보증금 + 환급형 + 예금 + 예비저축</div>
+            <div class="text-[14px] font-bold text-[#1D2430]">누적 합산 총액</div>
+            <div class="text-[10px] text-[#8892A0]">잔액 + 보증금 + 환급형 + 예금 + 예비저축</div>
           </div>
-          <span class="tabular text-[19px] font-extrabold text-[#191F28] shrink-0">${fmt(totalAsset)}</span>
+          <span class="tabular text-[19px] font-extrabold text-[#1D2430] shrink-0">${fmt(totalAsset)}</span>
         </div>
       `;
 
@@ -1377,16 +1414,21 @@
       const sum = entries.reduce((a, b) => a + b[1], 0);
 
       if (entries.length === 0 || sum <= 0) {
-        listEl.innerHTML = `<div class="col-span-2 py-3 text-center text-[12.5px] text-[#8B95A1]">선택한 월의 상세 지출 기록이 없어요</div>`;
+        listEl.innerHTML = `<div class="col-span-2 py-3 text-center text-[12.5px] text-[#8892A0]">선택한 월의 상세 지출 기록이 없어요</div>`;
         return;
       }
 
-      listEl.innerHTML = entries.map(([cat, val]) => {
+      const frostDots = ['#7C93B0', '#8AB0A8', '#A6B1BE', '#C9BBA8', '#9FA8C4', '#8DA7B8', '#B8B2A6', '#94B0A0'];
+      listEl.innerHTML = entries.map(([cat, val], idx) => {
         const pct = Math.round((val / sum) * 100);
+        const dot = frostDots[idx % frostDots.length];
         return `
-          <div class="flex items-center justify-between gap-2 py-1 border-b border-[#F2F4F6]">
-            <span class="font-medium text-[#191F28] truncate">${escapeHtml(cat)}</span>
-            <span class="tabular font-bold text-[#4E5968] shrink-0">${pct}%</span>
+          <div class="frost-pill">
+            <span class="inline-flex items-center gap-1.5 min-w-0">
+              <span class="frost-dot" style="background:${dot};"></span>
+              <span class="font-medium text-[#1D2430] truncate">${escapeHtml(cat)}</span>
+            </span>
+            <span class="tabular font-bold text-[#4A5568] shrink-0">${pct}%</span>
           </div>
         `;
       }).join('');
@@ -1445,9 +1487,9 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.done ? '#22C55E' : '#EF4444'}"></span>
-                <span class="text-[14px] font-bold text-[#191F28] truncate">${c.key === '국민카드(30만원 실적)' ? '국민카드' : c.key}</span>
+                <span class="text-[14px] font-bold text-[#1D2430] truncate">${c.key === '국민카드(30만원 실적)' ? '국민카드' : c.key}</span>
               </div>
-              <div class="text-[11px] text-[#8B95A1] mt-0.5">${c.due} · ${c.count}건</div>
+              <div class="text-[11px] text-[#8892A0] mt-0.5">${c.due} · ${c.count}건</div>
             </div>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${c.done ? 'bg-[#DCFCE7] text-[#15803D]' : 'bg-[#FEE2E2] text-[#DC2626]'}">
               ${c.done ? '달성' : '부족'}
@@ -1456,8 +1498,8 @@
 
           <div class="mt-3 flex items-end justify-between">
             <div>
-              <span class="text-[20px] font-extrabold tabular text-[#191F28]">${fmt(c.eligible)}</span>
-              <span class="text-[12px] text-[#8B95A1] tabular"> / ${fmt(c.target)}</span>
+              <span class="text-[20px] font-extrabold tabular text-[#1D2430]">${fmt(c.eligible)}</span>
+              <span class="text-[12px] text-[#8892A0] tabular"> / ${fmt(c.target)}</span>
             </div>
             <span class="text-[14px] font-bold tabular ${c.done ? 'text-[#16A34A]' : 'text-[#DC2626]'}">${c.pct.toFixed(1)}%</span>
           </div>
@@ -1470,7 +1512,7 @@
             <span class="text-[#6B7684]">${c.done ? `목표보다 ${fmt(c.eligible - c.target)} 초과 달성` : `남은 실적 ${fmt(c.remain)}`}</span>
             ${c.excludeGas ? `<span class="text-[#B86E00] font-semibold">도시가스 제외 ${fmt(c.excludedGas)}</span>` : ''}
           </div>
-          ${c.excludeGas ? `<div class="mt-2 text-[11px] text-[#8B95A1] bg-[#F9FAFB] rounded-xl px-2.5 py-1.5">규칙: 사용처에 <strong>삼천리도시가스</strong> 포함 결제건은 실적 인정액에서 자동 제외됩니다.</div>` : ''}
+          ${c.excludeGas ? `<div class="mt-2 text-[11px] text-[#8892A0] bg-[#F9FAFB] rounded-xl px-2.5 py-1.5">규칙: 사용처에 <strong>삼천리도시가스</strong> 포함 결제건은 실적 인정액에서 자동 제외됩니다.</div>` : ''}
         </div>
       `).join('');
 
@@ -1505,7 +1547,7 @@
       document.querySelectorAll('#filter-type-chips button').forEach(btn => {
         const active = btn.dataset.type === state.typeFilter;
         btn.className = active
-          ? 'px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#191F28] text-white transition'
+          ? 'px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#1D2430] text-white transition'
           : 'px-3 py-1.5 rounded-full text-[12px] font-medium bg-[#F2F4F6] text-[#6B7684] transition';
       });
 
@@ -1550,7 +1592,7 @@
       const container = document.getElementById('history-groups');
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="toss-card text-center py-10 text-[#8B95A1]">
+          <div class="toss-card text-center py-10 text-[#8892A0]">
             <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
             <div class="text-[13px] font-medium">조건에 맞는 지출 내역이 없어요</div>
             <div class="text-[11px] mt-1">검색어·필터를 바꾸거나 하단 + 버튼으로 추가해 보세요.</div>
@@ -1576,9 +1618,9 @@
         }
         return `
           <div class="toss-card p-0 overflow-hidden">
-            <div class="px-4 py-2.5 bg-[#F9FAFB] border-b border-[#F2F4F6] flex items-center justify-between">
+            <div class="px-4 py-2.5 bg-[#F9FAFB] border-b border-[#EEF1F5] flex items-center justify-between">
               <span class="text-[12px] font-bold text-[#4E5968]">${label}</span>
-              <span class="text-[12px] font-bold tabular text-[#191F28]">-${fmt(daySum)}</span>
+              <span class="text-[12px] font-bold tabular text-[#1D2430]">-${fmt(daySum)}</span>
             </div>
             <div class="divide-y divide-[#F2F4F6]">
               ${items.map(t => {
@@ -1601,21 +1643,21 @@
                       </div>
                       <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                          <span class="text-[13px] font-bold text-[#191F28] truncate">${escapeHtml(t.merchant)}</span>
+                          <span class="text-[13px] font-bold text-[#1D2430] truncate">${escapeHtml(t.merchant)}</span>
                           ${isCustom ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E8F3FF] text-[#3182F6]">미리보기</span>' : ''}
                           ${isGasExcluded ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FFF4E5] text-[#B86E00]">실적제외</span>' : ''}
                         </div>
-                        <div class="text-[11px] text-[#8B95A1] mt-0.5 flex items-center flex-wrap gap-y-0.5">
+                        <div class="text-[11px] text-[#8892A0] mt-0.5 flex items-center flex-wrap gap-y-0.5">
                           <span class="truncate">${escapeHtml(t.category)} · ${t.type === '고정지출' ? '고정' : '변동'} · ${escapeHtml(t.payment === '국민카드(30만원 실적)' ? '국민카드' : t.payment)}</span>${billBadge}
                         </div>
                         ${t.memo ? `<div class="text-[11px] text-[#6B7684] mt-0.5 truncate">${escapeHtml(t.memo)}</div>` : ''}
                       </div>
                     </div>
                     <div class="text-right shrink-0 flex flex-col items-end gap-1">
-                      <span class="text-[14px] font-bold tabular text-[#191F28]">-${fmt(t.amount)}</span>
+                      <span class="text-[14px] font-bold tabular text-[#1D2430]">-${fmt(t.amount)}</span>
                       ${isCustom
                         ? `<button type="button" data-del-id="${t.id}" class="text-[10px] text-[#F04452] font-semibold underline">삭제</button>`
-                        : (t.row >= 5 ? `<span class="text-[10px] font-semibold text-[#8B95A1]">수정 ✎</span>` : '')}
+                        : (t.row >= 5 ? `<span class="text-[10px] font-semibold text-[#8892A0]">수정 ✎</span>` : '')}
                     </div>
                   </div>
                 `;
@@ -1649,7 +1691,7 @@
         const active = btn.dataset.tab === state.tab;
         btn.className = active
           ? 'nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[#3182F6] transition'
-          : 'nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[#8B95A1] transition';
+          : 'nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[#8892A0] transition';
       });
     }
 
@@ -1668,7 +1710,7 @@
       const hasTasksField = Array.isArray(RAW_DATA.tasks);
       const apiVerLabel = RAW_DATA.apiVersion ? ` · ${RAW_DATA.apiVersion}` : (hasTasksField ? '' : ' · 구버전 API');
       syncEl.textContent = `동기화 ${RAW_DATA.as_of || '완료'}${apiVerLabel}`;
-      syncEl.className = hasTasksField ? 'text-[11px] text-[#8B95A1] leading-tight' : 'text-[11px] text-[#D97706] font-semibold leading-tight';
+      syncEl.className = hasTasksField ? 'text-[11px] text-[#8892A0] leading-tight' : 'text-[11px] text-[#D97706] font-semibold leading-tight';
       renderHeader();
       renderNav();
       renderHome();
@@ -1762,7 +1804,7 @@
             ? 'text-[#F04452]'
             : dow === 6
               ? 'text-[#3182F6]'
-              : 'text-[#191F28]';
+              : 'text-[#1D2430]';
         cells += `
           <button type="button" data-cal-date="${dStr}" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition ${isSel ? 'bg-[#3182F6]' : isToday ? 'bg-[#E8F3FF]' : 'hover:bg-[#F2F4F6]'}">
             <span class="text-[13px] font-bold tabular ${textCol}">${d}</span>
@@ -1798,15 +1840,15 @@
 
       const schListEl = document.getElementById('sch-day-list');
       if (daySch.length === 0) {
-        schListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8B95A1]">등록된 일정이 없습니다.</div>';
+        schListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8892A0]">등록된 일정이 없습니다.</div>';
       } else {
         schListEl.innerHTML = daySch.map(s => `
           <div data-gcal-date="${escapeHtml(s.date || state.selectedDate)}" role="link" tabindex="0" class="rounded-2xl bg-[#F9FAFB] hover:bg-[#F2F4F6] active:bg-[#E8F3FF] px-3.5 py-2.5 flex items-start justify-between gap-2 cursor-pointer transition">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E8F3FF] text-[#1B64DA]">일정</span>
-                <span class="text-[13px] font-bold text-[#191F28] truncate">${escapeHtml(s.title)}</span>
-                <span class="text-[10px] text-[#8B95A1] shrink-0">↗</span>
+                <span class="text-[13px] font-bold text-[#1D2430] truncate">${escapeHtml(s.title)}</span>
+                <span class="text-[10px] text-[#8892A0] shrink-0">↗</span>
               </div>
               ${(s.startTime || s.endTime) ? `<div class="text-[11px] text-[#4E5968] mt-1 tabular">${escapeHtml(s.startTime || '')}${s.endTime ? ' ~ ' + escapeHtml(s.endTime) : ''}</div>` : ''}
               ${s.note ? `<div class="text-[11px] text-[#6B7684] mt-0.5 break-words">${escapeHtml(s.note)}</div>` : ''}
@@ -1823,7 +1865,7 @@
       if (!Array.isArray(RAW_DATA.tasks)) {
         taskListEl.innerHTML = '<div class="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-3 text-[12px] text-[#92400E] leading-relaxed"><strong>구버전 API가 연결되어 있어요.</strong><br/>Apps Script에서 <strong>배포 → 배포 관리 → 기존 배포 수정 → 새 버전</strong>으로 배포한 뒤 새로고침하세요. (새 배포 시 생성된 새 URL을 설정에 입력)</div>';
       } else if (dayTask.length === 0) {
-        taskListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8B95A1]">등록된 할일이 없습니다.</div>';
+        taskListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8892A0]">등록된 할일이 없습니다.</div>';
       } else {
         taskListEl.innerHTML = dayTask.map(t => `
           <div data-gcal-date="${escapeHtml(t.date || state.selectedDate)}" role="link" tabindex="0" class="rounded-2xl ${t.completed ? 'bg-[#F5F3FF]/60' : 'bg-[#F9FAFB]'} hover:bg-[#F2F4F6] active:bg-[#F5F3FF] px-3.5 py-2.5 flex items-start justify-between gap-2 cursor-pointer transition">
@@ -1834,8 +1876,8 @@
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#F5F3FF] text-[#7C3AED]">${escapeHtml(t.kind || '할일')}</span>
-                  <span class="text-[13px] font-bold truncate ${t.completed ? 'line-through text-[#8B95A1]' : 'text-[#191F28]'}">${/(구매|장보기)/.test(t.title || '') && !(t.title || '').startsWith('🛒') ? '🛒 ' : ''}${escapeHtml(t.title)}</span>
-                  <span class="text-[10px] text-[#8B95A1] shrink-0">↗</span>
+                  <span class="text-[13px] font-bold truncate ${t.completed ? 'line-through text-[#8892A0]' : 'text-[#1D2430]'}">${/(구매|장보기)/.test(t.title || '') && !(t.title || '').startsWith('🛒') ? '🛒 ' : ''}${escapeHtml(t.title)}</span>
+                  <span class="text-[10px] text-[#8892A0] shrink-0">↗</span>
                 </div>
                 ${(t.startTime || t.endTime) ? `<div class="text-[11px] text-[#4E5968] mt-1 tabular">${escapeHtml(t.startTime || '')}${t.endTime ? ' ~ ' + escapeHtml(t.endTime) : ''}</div>` : ''}
                 ${t.note ? `<div class="text-[11px] ${t.completed ? 'text-[#A0A8B0] line-through' : 'text-[#6B7684]'} mt-0.5 break-words">${escapeHtml(t.note)}</div>` : ''}
@@ -1851,18 +1893,18 @@
 
       const mealListEl = document.getElementById('meal-day-list');
       if (dayMeal.length === 0) {
-        mealListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8B95A1]">등록된 식사메뉴가 없습니다.</div>';
+        mealListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8892A0]">등록된 식사메뉴가 없습니다.</div>';
       } else {
         mealListEl.innerHTML = dayMeal.map(ml => `
           <div data-gcal-date="${escapeHtml(ml.date || state.selectedDate)}" role="link" tabindex="0" class="rounded-2xl bg-[#F9FAFB] hover:bg-[#F2F4F6] active:bg-[#E6F7EF] px-3.5 py-2.5 flex items-start justify-between gap-2 cursor-pointer transition">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E6F7EF] text-[#00A862]">${escapeHtml(ml.mealType || '식사')}</span>
-                <span class="text-[13px] font-bold text-[#191F28] truncate">${escapeHtml(ml.menu)}</span>
-                <span class="text-[10px] text-[#8B95A1] shrink-0">↗</span>
+                <span class="text-[13px] font-bold text-[#1D2430] truncate">${escapeHtml(ml.menu)}</span>
+                <span class="text-[10px] text-[#8892A0] shrink-0">↗</span>
               </div>
               ${ml.recipe ? `<div class="text-[11px] text-[#6B7684] mt-1 line-clamp-2 whitespace-pre-line">${escapeHtml(ml.recipe.slice(0, 140))}${ml.recipe.length > 140 ? '…' : ''}</div>` : ''}
-              ${ml.changeLog ? `<div class="text-[10px] text-[#8B95A1] mt-1 pt-1 border-t border-[#E6E8EC]/80 line-clamp-2 whitespace-pre-line">🕘 ${escapeHtml(ml.changeLog.split('\n').slice(-1)[0])}</div>` : ''}
+              ${ml.changeLog ? `<div class="text-[10px] text-[#8892A0] mt-1 pt-1 border-t border-[#EEF1F5]/80 line-clamp-2 whitespace-pre-line">🕘 ${escapeHtml(ml.changeLog.split('\n').slice(-1)[0])}</div>` : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-edit-meal="${escapeHtml(ml.id)}" aria-label="수정" class="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-[12px] transition">✏️</button>
@@ -1953,11 +1995,11 @@
           const combined = matchedSch.concat(matchedTask).sort((a, b) => b.date.localeCompare(a.date));
 
           if (combined.length === 0) {
-            searchResEl.innerHTML = `<div class="toss-card py-6 text-center text-[13px] text-[#8B95A1]">"${escapeHtml(searchQuery)}" 검색 결과가 없어요.</div>`;
+            searchResEl.innerHTML = `<div class="toss-card py-6 text-center text-[13px] text-[#8892A0]">"${escapeHtml(searchQuery)}" 검색 결과가 없어요.</div>`;
           } else {
             searchResEl.innerHTML = `
-              <div class="px-1 flex items-center justify-between text-[12px] text-[#8B95A1]">
-                <span>검색 결과 <strong class="text-[#191F28] tabular">${combined.length}건</strong></span>
+              <div class="px-1 flex items-center justify-between text-[12px] text-[#8892A0]">
+                <span>검색 결과 <strong class="text-[#1D2430] tabular">${combined.length}건</strong></span>
                 <span>일정 ${matchedSch.length} · 할일 ${matchedTask.length}</span>
               </div>
               <div class="toss-card space-y-2">
@@ -1975,7 +2017,7 @@
                               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#F5F3FF] text-[#7C3AED]">할일</span>
                               <span class="text-[11px] font-semibold text-[#6B7684] tabular">${escapeHtml(it.date || '')}</span>
                             </div>
-                            <div class="text-[13px] font-bold mt-0.5 break-words ${it.completed ? 'line-through text-[#8B95A1]' : 'text-[#191F28]'}">${/(구매|장보기)/.test(it.title || '') && !(it.title || '').startsWith('🛒') ? '🛒 ' : ''}${escapeHtml(it.title)}</div>
+                            <div class="text-[13px] font-bold mt-0.5 break-words ${it.completed ? 'line-through text-[#8892A0]' : 'text-[#1D2430]'}">${/(구매|장보기)/.test(it.title || '') && !(it.title || '').startsWith('🛒') ? '🛒 ' : ''}${escapeHtml(it.title)}</div>
                             ${it.note ? `<div class="text-[11px] ${it.completed ? 'text-[#A0A8B0] line-through' : 'text-[#6B7684]'} mt-0.5 break-words">${escapeHtml(it.note)}</div>` : ''}
                           </div>
                         </div>
@@ -1990,7 +2032,7 @@
                           <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E8F3FF] text-[#1B64DA]">일정</span>
                           <span class="text-[11px] font-semibold text-[#6B7684] tabular">${escapeHtml(it.date || '')}${(it.startTime || it.endTime) ? ' · ' + escapeHtml(it.startTime || '') + (it.endTime ? '~' + escapeHtml(it.endTime) : '') : ''}</span>
                         </div>
-                        <div class="text-[13px] font-bold text-[#191F28] mt-0.5 break-words">${escapeHtml(it.title)}</div>
+                        <div class="text-[13px] font-bold text-[#1D2430] mt-0.5 break-words">${escapeHtml(it.title)}</div>
                         ${it.note ? `<div class="text-[11px] text-[#6B7684] mt-0.5 break-words">${escapeHtml(it.note)}</div>` : ''}
                       </div>
                       <button type="button" data-edit-search-sch="${escapeHtml(it.id)}" aria-label="수정" class="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-[12px] shrink-0 transition">✏️</button>
@@ -2037,7 +2079,7 @@
           .sort((a, b) => a.date.localeCompare(b.date));
         overdueBadgeEl.textContent = String(overdueTasks.length);
         if (overdueTasks.length === 0) {
-          overdueListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8B95A1]">밀린 할일이 없어요</div>';
+          overdueListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8892A0]">밀린 할일이 없어요</div>';
         } else {
           overdueListEl.innerHTML = overdueTasks.map(t => `
             <div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-2.5 flex items-start justify-between gap-2">
@@ -2048,7 +2090,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FEE2E2] text-[#DC2626] tabular">${escapeHtml(t.date)}</span>
-                    <span class="text-[13px] font-bold text-[#191F28] break-words">${/(구매|장보기)/.test(t.title || '') && !(t.title || '').startsWith('🛒') ? '🛒 ' : ''}${escapeHtml(t.title)}</span>
+                    <span class="text-[13px] font-bold text-[#1D2430] break-words">${/(구매|장보기)/.test(t.title || '') && !(t.title || '').startsWith('🛒') ? '🛒 ' : ''}${escapeHtml(t.title)}</span>
                   </div>
                   ${t.note ? `<div class="text-[11px] text-[#6B7684] mt-0.5 break-words">${escapeHtml(t.note)}</div>` : ''}
                 </div>
@@ -2087,7 +2129,7 @@
       document.getElementById('fields-schedule').classList.toggle('hidden', !isSch);
       document.getElementById('fields-task').classList.toggle('hidden', !isTask);
       document.getElementById('fields-meal').classList.toggle('hidden', !isMeal);
-      const activeCls = 'py-2 rounded-xl text-[13px] font-bold bg-white text-[#191F28] shadow-sm transition';
+      const activeCls = 'py-2 rounded-xl text-[13px] font-bold bg-white text-[#1D2430] shadow-sm transition';
       const idleCls = 'py-2 rounded-xl text-[13px] font-semibold text-[#6B7684] transition';
       document.getElementById('btn-mode-schedule').className = isSch ? activeCls : idleCls;
       document.getElementById('btn-mode-task').className = isTask ? activeCls : idleCls;
@@ -2273,13 +2315,13 @@
       }
 
       rowsEl.innerHTML = `
-        <div class="flex items-center justify-between py-1.5 border-b border-[#F2F4F6]">
-          <span class="font-medium text-[#191F28]">급여</span>
-          <span class="tabular font-bold text-[#191F28]">${fmt(salarySum)}</span>
+        <div class="flex items-center justify-between py-1.5 border-b border-[#EEF1F5]">
+          <span class="font-medium text-[#1D2430]">급여</span>
+          <span class="tabular font-bold text-[#1D2430]">${fmt(salarySum)}</span>
         </div>
         <div class="flex items-center justify-between py-1.5">
-          <span class="font-medium text-[#191F28]">기타 수입</span>
-          <span class="tabular font-bold text-[#191F28]">${fmt(etcSum)}</span>
+          <span class="font-medium text-[#1D2430]">기타 수입</span>
+          <span class="tabular font-bold text-[#1D2430]">${fmt(etcSum)}</span>
         </div>
       `;
     }
@@ -2303,7 +2345,7 @@
         delBtn.classList.remove('hidden');
       } else {
         curValEl.textContent = '0원 (미입력)';
-        curValEl.className = 'font-bold tabular text-[#8B95A1]';
+        curValEl.className = 'font-bold tabular text-[#8892A0]';
         delBtn.classList.add('hidden');
       }
       delBtn.dataset.confirm = '';

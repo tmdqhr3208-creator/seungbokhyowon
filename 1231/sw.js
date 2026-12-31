@@ -1,4 +1,4 @@
-const CACHE_NAME = 'budget-pwa-v32';
+const CACHE_NAME = 'budget-pwa-v33';
 const SHELL_ASSETS = [
   './',
   './index.html',

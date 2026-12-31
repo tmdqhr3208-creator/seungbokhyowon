@@ -398,6 +398,22 @@
       </section>
       <!-- TAB 4: 일정 (일정 · 할일 · 식사메뉴 통합) -->
       <section id="tab-schedule" class="hidden space-y-3.5">
+        <!-- Slim Schedule/Task Search Bar -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-[#8B95A1] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="sch-search-input" type="search" placeholder="일정, 할일 검색" autocomplete="off"
+            class="w-full h-10 bg-white border border-[#E6E8EC] rounded-2xl pl-9 pr-9 text-[13px] text-[#191F28] placeholder-[#8B95A1] outline-none focus:border-[#3182F6] focus:ring-2 focus:ring-[#3182F6]/15 transition" />
+          <button id="btn-sch-search-clear" type="button" aria-label="검색어 지우기"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#6B7684] flex items-center justify-center transition">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Unified Search Results -->
+        <div id="sch-search-results" class="hidden space-y-2.5"></div>
+
+        <!-- Calendar + Day Detail + Overdue Tasks Area -->
+        <div id="sch-calendar-area" class="space-y-3.5">
         <!-- Monthly Calendar Card -->
         <div class="toss-card p-3.5">
           <div class="flex items-center justify-between mb-2.5 px-1 gap-2">
@@ -460,6 +476,19 @@
             </div>
             <div id="meal-day-list" class="space-y-2"></div>
           </div>
+        </div>
+
+        <!-- Overdue Tasks Card (Bottom) -->
+        <div id="overdue-tasks-card" class="toss-card space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[14px] font-extrabold text-[#191F28]">밀린 할일</span>
+              <span id="overdue-tasks-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#F5F3FF] text-[#7C3AED] tabular">0</span>
+            </div>
+            <span class="text-[11px] text-[#8B95A1] shrink-0">체크하면 목록에서 사라져요</span>
+          </div>
+          <div id="overdue-tasks-list" class="space-y-2"></div>
+        </div>
         </div>
       </section>
     </main>
@@ -953,6 +982,7 @@
       showDeferred: true,
       selectedDate: getTodayKST(),
       schMode: 'schedule',
+      schSearch: '',
       mealType: '저녁',
       customTxs: [],
     };
@@ -2093,6 +2123,152 @@
           if (item) postApiAction('delete_meal', { year: item.year, row: item.row }, '식사메뉴를 삭제했어요.');
         });
       });
+
+      // Unified Schedule + Task Search Results
+      const searchQuery = String(state.schSearch || '').trim();
+      const searchResEl = document.getElementById('sch-search-results');
+      const calAreaEl = document.getElementById('sch-calendar-area');
+      const clearSearchBtn = document.getElementById('btn-sch-search-clear');
+      if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+
+      if (searchResEl && calAreaEl) {
+        if (searchQuery.length > 0) {
+          calAreaEl.classList.add('hidden');
+          searchResEl.classList.remove('hidden');
+          const qLower = searchQuery.toLowerCase();
+          const matchedSch = schedules
+            .filter(s => ((s.title || '') + ' ' + (s.note || '') + ' ' + (s.date || '')).toLowerCase().includes(qLower))
+            .map(s => ({ type: 'schedule', item: s, date: s.date || '' }));
+          const matchedTask = tasks
+            .filter(t => ((t.title || '') + ' ' + (t.note || '') + ' ' + (t.date || '')).toLowerCase().includes(qLower))
+            .map(t => ({ type: 'task', item: t, date: t.date || '' }));
+          const combined = matchedSch.concat(matchedTask).sort((a, b) => b.date.localeCompare(a.date));
+
+          if (combined.length === 0) {
+            searchResEl.innerHTML = `<div class="toss-card py-6 text-center text-[13px] text-[#8B95A1]">"${escapeHtml(searchQuery)}" 검색 결과가 없어요.</div>`;
+          } else {
+            searchResEl.innerHTML = `
+              <div class="px-1 flex items-center justify-between text-[12px] text-[#8B95A1]">
+                <span>검색 결과 <strong class="text-[#191F28] tabular">${combined.length}건</strong></span>
+                <span>일정 ${matchedSch.length} · 할일 ${matchedTask.length}</span>
+              </div>
+              <div class="toss-card space-y-2">
+                ${combined.map(entry => {
+                  const it = entry.item;
+                  if (entry.type === 'task') {
+                    return `
+                      <div class="rounded-2xl ${it.completed ? 'bg-[#F5F3FF]/60' : 'bg-[#F9FAFB]'} px-3.5 py-2.5 flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                          <button type="button" data-toggle-search-task="${escapeHtml(it.id)}" aria-label="${it.completed ? '완료 취소' : '완료 체크'}" class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${it.completed ? 'bg-[#8B5CF6] border-[#8B5CF6] text-white' : 'bg-white border-[#C4B5FD] text-transparent hover:border-[#8B5CF6]'}">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                          </button>
+                          <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#F5F3FF] text-[#7C3AED]">할일</span>
+                              <span class="text-[11px] font-semibold text-[#6B7684] tabular">${escapeHtml(it.date || '')}</span>
+                            </div>
+                            <div class="text-[13px] font-bold mt-0.5 break-words ${it.completed ? 'line-through text-[#8B95A1]' : 'text-[#191F28]'}">${/(구매|장보기)/.test(it.title || '') && !(it.title || '').startsWith('🛒') ? '🛒 ' : ''}${escapeHtml(it.title)}</div>
+                            ${it.note ? `<div class="text-[11px] ${it.completed ? 'text-[#A0A8B0] line-through' : 'text-[#6B7684]'} mt-0.5 break-words">${escapeHtml(it.note)}</div>` : ''}
+                          </div>
+                        </div>
+                        <button type="button" data-edit-search-task="${escapeHtml(it.id)}" aria-label="수정" class="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-[12px] shrink-0 transition">✏️</button>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-2.5 flex items-start justify-between gap-2">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E8F3FF] text-[#1B64DA]">일정</span>
+                          <span class="text-[11px] font-semibold text-[#6B7684] tabular">${escapeHtml(it.date || '')}${(it.startTime || it.endTime) ? ' · ' + escapeHtml(it.startTime || '') + (it.endTime ? '~' + escapeHtml(it.endTime) : '') : ''}</span>
+                        </div>
+                        <div class="text-[13px] font-bold text-[#191F28] mt-0.5 break-words">${escapeHtml(it.title)}</div>
+                        ${it.note ? `<div class="text-[11px] text-[#6B7684] mt-0.5 break-words">${escapeHtml(it.note)}</div>` : ''}
+                      </div>
+                      <button type="button" data-edit-search-sch="${escapeHtml(it.id)}" aria-label="수정" class="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-[12px] shrink-0 transition">✏️</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+
+            searchResEl.querySelectorAll('[data-toggle-search-task]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const item = tasks.find(x => x.id === btn.dataset.toggleSearchTask);
+                if (item) {
+                  const nextDone = !item.completed;
+                  postApiAction('toggle_task', { year: item.year, row: item.row, completed: nextDone, date: item.date }, nextDone ? '할일을 완료했어요.' : '할일 완료를 취소했어요.');
+                }
+              });
+            });
+            searchResEl.querySelectorAll('[data-edit-search-task]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const item = tasks.find(x => x.id === btn.dataset.editSearchTask);
+                if (item) openSchModal('task', item);
+              });
+            });
+            searchResEl.querySelectorAll('[data-edit-search-sch]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const item = schedules.find(x => x.id === btn.dataset.editSearchSch);
+                if (item) openSchModal('schedule', item);
+              });
+            });
+          }
+        } else {
+          searchResEl.classList.add('hidden');
+          calAreaEl.classList.remove('hidden');
+        }
+      }
+
+      // Overdue Tasks (date < todayKST && !completed)
+      const overdueBadgeEl = document.getElementById('overdue-tasks-badge');
+      const overdueListEl = document.getElementById('overdue-tasks-list');
+      if (overdueBadgeEl && overdueListEl) {
+        const overdueTasks = tasks
+          .filter(t => t.date && t.date < todayStr && !t.completed)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        overdueBadgeEl.textContent = String(overdueTasks.length);
+        if (overdueTasks.length === 0) {
+          overdueListEl.innerHTML = '<div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-3 text-[12px] text-[#8B95A1]">밀린 할일이 없어요</div>';
+        } else {
+          overdueListEl.innerHTML = overdueTasks.map(t => `
+            <div class="rounded-2xl bg-[#F9FAFB] px-3.5 py-2.5 flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <button type="button" data-toggle-overdue-task="${escapeHtml(t.id)}" aria-label="완료 체크" class="mt-0.5 w-5 h-5 rounded-md border-2 bg-white border-[#C4B5FD] text-transparent hover:border-[#8B5CF6] flex items-center justify-center shrink-0 transition">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </button>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FEE2E2] text-[#DC2626] tabular">${escapeHtml(t.date)}</span>
+                    <span class="text-[13px] font-bold text-[#191F28] break-words">${/(구매|장보기)/.test(t.title || '') && !(t.title || '').startsWith('🛒') ? '🛒 ' : ''}${escapeHtml(t.title)}</span>
+                  </div>
+                  ${t.note ? `<div class="text-[11px] text-[#6B7684] mt-0.5 break-words">${escapeHtml(t.note)}</div>` : ''}
+                </div>
+              </div>
+              <button type="button" data-edit-overdue-task="${escapeHtml(t.id)}" aria-label="수정" class="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-[12px] shrink-0 transition">✏️</button>
+            </div>
+          `).join('');
+
+          overdueListEl.querySelectorAll('[data-toggle-overdue-task]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const item = overdueTasks.find(x => x.id === btn.dataset.toggleOverdueTask);
+              if (item) {
+                postApiAction('toggle_task', { year: item.year, row: item.row, completed: true, date: item.date }, '할일을 완료했어요.');
+              }
+            });
+          });
+          overdueListEl.querySelectorAll('[data-edit-overdue-task]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const item = overdueTasks.find(x => x.id === btn.dataset.editOverdueTask);
+              if (item) openSchModal('task', item);
+            });
+          });
+        }
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
     }
 
     function setSchMode(mode) {
@@ -2943,6 +3119,36 @@
         navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function() {});
       });
     }
+
+    (function bindSchSearch() {
+      const input = document.getElementById('sch-search-input');
+      const clearBtn = document.getElementById('btn-sch-search-clear');
+      if (!input) return;
+      let isComposing = false;
+      input.addEventListener('compositionstart', () => { isComposing = true; });
+      input.addEventListener('compositionend', () => {
+        isComposing = false;
+        state.schSearch = input.value;
+        if (clearBtn) clearBtn.classList.toggle('hidden', input.value.trim().length === 0);
+        renderSchedule();
+      });
+      input.addEventListener('input', () => {
+        if (clearBtn) clearBtn.classList.toggle('hidden', input.value.trim().length === 0);
+        if (!isComposing) {
+          state.schSearch = input.value;
+          renderSchedule();
+        }
+      });
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          input.value = '';
+          state.schSearch = '';
+          clearBtn.classList.add('hidden');
+          renderSchedule();
+          input.focus();
+        });
+      }
+    })();
 
     document.getElementById('btn-sch-today').addEventListener('click', () => {
       const todayKST = getTodayKST();

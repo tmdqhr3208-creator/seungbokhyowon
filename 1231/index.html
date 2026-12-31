@@ -1322,14 +1322,17 @@
       const refundSum = freedTotal + samTotal;
       const lh = RAW_DATA.lh_deposit;
       const depositBal = getDepositBalance();
+      const reserve26 = Number((RAW_DATA.annual_totals && RAW_DATA.annual_totals[2026] && RAW_DATA.annual_totals[2026].reserve_saving) || 0);
+      const reserve27 = Number((RAW_DATA.annual_totals && RAW_DATA.annual_totals[2027] && RAW_DATA.annual_totals[2027].reserve_saving) || 0);
+      const reserveBal = state.year === 2027 ? (reserve26 + reserve27) : reserve26;
 
       if (state.year === 2027) {
         const carry = RAW_DATA.summary[2027][state.month].carryover_balance - customMonthSum;
         const monthBal = sheetSum.balance - customMonthSum;
-        const totalAsset = carry + depositBal + lh + refundSum;
-        balTitle.textContent = `${state.month}월 이월액 포함 잔액`;
-        balVal.textContent = fmt(carry);
-        balVal.className = 'text-[20px] font-extrabold tabular leading-tight ' + (carry >= 0 ? 'text-[#3182F6]' : 'text-[#F04452]');
+        const totalAsset = carry + lh + refundSum + depositBal + reserveBal;
+        balTitle.textContent = `2027년 ${state.month}월 잔액`;
+        balVal.textContent = fmt(monthBal);
+        balVal.className = 'text-[20px] font-extrabold tabular leading-tight ' + (monthBal >= 0 ? 'text-[#3182F6]' : 'text-[#F04452]');
         balSideLbl.textContent = '총 합산 자산';
         balSideVal.textContent = fmt(totalAsset);
         balBreak.innerHTML = `
@@ -1337,20 +1340,21 @@
           <div class="flex justify-between"><span>2027년 ${state.month}월 단월 잔여</span><span class="tabular font-semibold ${monthBal < 0 ? 'text-[#F04452]' : 'text-[#00A862]'}">${fmt(monthBal)}</span></div>
           ${customMonthSum > 0 ? `<div class="flex justify-between text-[#3182F6]"><span>미리보기 추가 지출 반영</span><span class="tabular font-semibold">-${fmt(customMonthSum)}</span></div>` : ''}
           <div class="pt-2 mt-1 border-t border-dashed border-[#E5E8EB] space-y-1.5">
-            <div class="flex justify-between"><span>예금 잔액 <span class="text-[10px] text-[#059669]">(현금 이체 누적)</span></span><span class="tabular font-semibold text-[#059669]">${fmt(depositBal)}</span></div>
             <div class="flex justify-between"><span>LH 보증금</span><span class="tabular font-semibold text-[#191F28]">${fmt(lh)}</span></div>
             <div class="flex justify-between"><span>프리드라이프 <span class="text-[10px] text-[#8B95A1]">(${freedCount}/${rs.freedlife_maturity_count}회)</span></span><span class="tabular font-semibold text-[#191F28]">${fmt(freedTotal)}</span></div>
             <div class="flex justify-between"><span>삼성 환급형 보험 <span class="text-[10px] text-[#8B95A1]">(${samCount}/${rs.samsung_maturity_count}회)</span></span><span class="tabular font-semibold text-[#191F28]">${fmt(samTotal)}</span></div>
+            <div class="flex justify-between"><span>예금 잔액</span><span class="tabular font-semibold text-[#059669]">${fmt(depositBal)}</span></div>
+            <div class="flex justify-between"><span>예비저축</span><span class="tabular font-semibold text-[#191F28]">${fmt(reserveBal)}</span></div>
           </div>
           <div class="pt-2 mt-1 border-t border-[#E5E8EB] flex items-center justify-between">
-            <span class="font-bold text-[#191F28]">누적 합산 총액 <span class="text-[10px] font-medium text-[#8B95A1]">(잔액+예금+보증금+환급형)</span></span>
+            <span class="font-bold text-[#191F28]">누적 합산 총액 <span class="text-[10px] font-medium text-[#8B95A1]">(잔액+보증금+환급형+예금+예비저축)</span></span>
             <span class="tabular text-[14px] font-extrabold text-[#3182F6]">${fmt(totalAsset)}</span>
           </div>
         `;
       } else {
         const monthBal = sheetSum.balance - customMonthSum;
         const cumBal26 = RAW_DATA.annual_totals[2026].balance - customMonthSum;
-        const totalAsset = cumBal26 + depositBal + lh + refundSum;
+        const totalAsset = cumBal26 + lh + refundSum + depositBal + reserveBal;
         balTitle.textContent = `${state.month}월 잔여금액 (통합 가계부)`;
         balVal.textContent = fmt(monthBal);
         balVal.className = 'text-[20px] font-extrabold tabular leading-tight ' + (monthBal >= 0 ? 'text-[#191F28]' : 'text-[#F04452]');
@@ -1360,13 +1364,14 @@
           <div class="flex justify-between"><span>통합 가계부 수입 / 총 지출</span><span class="tabular font-semibold">${fmt(sheetSum.income)} / ${fmt(sheetSum.total_expense)}</span></div>
           <div class="flex justify-between"><span>26년 누적 잔여금액</span><span class="tabular font-semibold text-[#191F28]">${fmt(cumBal26)}</span></div>
           <div class="pt-2 mt-1 border-t border-dashed border-[#E5E8EB] space-y-1.5">
-            <div class="flex justify-between"><span>예금 잔액 <span class="text-[10px] text-[#059669]">(현금 이체 누적)</span></span><span class="tabular font-semibold text-[#059669]">${fmt(depositBal)}</span></div>
             <div class="flex justify-between"><span>LH 보증금</span><span class="tabular font-semibold text-[#191F28]">${fmt(lh)}</span></div>
             <div class="flex justify-between"><span>프리드라이프 <span class="text-[10px] text-[#8B95A1]">(${freedCount}/${rs.freedlife_maturity_count}회)</span></span><span class="tabular font-semibold text-[#191F28]">${fmt(freedTotal)}</span></div>
             <div class="flex justify-between"><span>삼성 환급형 보험 <span class="text-[10px] text-[#8B95A1]">(${samCount}/${rs.samsung_maturity_count}회 · 25일 결제 전)</span></span><span class="tabular font-semibold text-[#191F28]">${fmt(samTotal)}</span></div>
+            <div class="flex justify-between"><span>예금 잔액</span><span class="tabular font-semibold text-[#059669]">${fmt(depositBal)}</span></div>
+            <div class="flex justify-between"><span>예비저축</span><span class="tabular font-semibold text-[#191F28]">${fmt(reserveBal)}</span></div>
           </div>
           <div class="pt-2 mt-1 border-t border-[#E5E8EB] flex items-center justify-between">
-            <span class="font-bold text-[#191F28]">누적 합산 총액 <span class="text-[10px] font-medium text-[#8B95A1]">(잔액+예금+보증금+환급형)</span></span>
+            <span class="font-bold text-[#191F28]">누적 합산 총액 <span class="text-[10px] font-medium text-[#8B95A1]">(잔액+보증금+환급형+예금+예비저축)</span></span>
             <span class="tabular text-[14px] font-extrabold text-[#3182F6]">${fmt(totalAsset)}</span>
           </div>
         `;

@@ -2019,6 +2019,7 @@
                 <span class="text-[10px] text-[#8B95A1] shrink-0">↗</span>
               </div>
               ${ml.recipe ? `<div class="text-[11px] text-[#6B7684] mt-1 line-clamp-2 whitespace-pre-line">${escapeHtml(ml.recipe.slice(0, 140))}${ml.recipe.length > 140 ? '…' : ''}</div>` : ''}
+              ${ml.changeLog ? `<div class="text-[10px] text-[#8B95A1] mt-1 pt-1 border-t border-[#E6E8EC]/80 line-clamp-2 whitespace-pre-line">🕘 ${escapeHtml(ml.changeLog.split('\n').slice(-1)[0])}</div>` : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-edit-meal="${escapeHtml(ml.id)}" aria-label="수정" class="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-[12px] transition">✏️</button>
